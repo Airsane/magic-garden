@@ -56,36 +56,55 @@ describe("by profit, end to end", () => {
   });
 });
 
-describe("planting in rows, end to end", () => {
-  // zahrada 2 × (5+5) políček na mapě široké 50, začíná na x = 10, y = 3, ulička na x = 15
+describe("planting in columns, end to end", () => {
+  // zahrada 4 sloupce × 5 políček na mapě široké 50, začíná na x = 10, y = 3, ulička na x = 12
   const map = { cols: 50, globalTileIdxToDirtTile: {} as Record<string, { userSlotIdx: number; dirtTileIdx: number }> };
   for (let i = 0; i < 20; i++) {
-    const x = i % 10;
-    map.globalTileIdxToDirtTile[(3 + Math.floor(i / 10)) * 50 + 10 + x + (x >= 5 ? 1 : 0)] = { userSlotIdx: 2, dirtTileIdx: i };
+    const x = i % 4;
+    map.globalTileIdxToDirtTile[(3 + Math.floor(i / 4)) * 50 + 10 + x + (x >= 2 ? 1 : 0)] = { userSlotIdx: 2, dirtTileIdx: i };
   }
   const dirt = ownedDirtTiles(map, 2);
-  const rowsPlanted = () => {
+  const columnsPlanted = () => {
     const at = new Map(vi.mocked(cmdPlant).mock.calls);
-    return [0, 5, 10, 15].map((s) => [0, 1, 2, 3, 4].map((i) => at.get(s + i)?.[0] ?? ".").join(""));
+    return [0, 1, 2, 3].map((x) => [0, 1, 2, 3, 4].map((y) => at.get(y * 4 + x)?.[0] ?? ".").join(""));
   };
   beforeEach(() => {
     vi.clearAllMocks();
-    Object.assign(S, { plantOrder: ["Carrot", "Beet", "Aloe"], plantDisabled: [], plantSkipMulti: false, plantRows: true, seedReserve: 0, maxPerCycle: 40 });
+    Object.assign(S, { plantOrder: ["Carrot", "Beet", "Aloe"], plantDisabled: [], plantSkipMulti: false, treeColumn: false, plantRows: true, seedReserve: 0, maxPerCycle: 40 });
   });
   const seeds = { Carrot: 10, Aloe: 5, Beet: 5 };
   it("reads tile positions from the map", () => {
     expect(dirt.positions?.get(0)).toEqual({ x: 10, y: 3 });
-    expect(dirt.positions?.get(15)).toEqual({ x: 16, y: 4 });
+    expect(dirt.positions?.get(6)).toEqual({ x: 13, y: 4 });
   });
-  it("fills rows by profit", async () => {
+  it("fills columns by profit", async () => {
     S.plantMode = "profit";
     await doPlant(snapshot({ ...dirt, seeds }), true);
-    expect(rowsPlanted()).toEqual(["AAAAA", "BBBBB", "CCCCC", "CCCCC"]);
+    expect(columnsPlanted()).toEqual(["AAAAA", "BBBBB", "CCCCC", "CCCCC"]);
   });
-  it("rotates species by row, not by tile", async () => {
+  it("rotates species by column, not by tile", async () => {
     S.plantMode = "rotate";
     await doPlant(snapshot({ ...dirt, seeds }), true);
-    for (const r of rowsPlanted()) expect(r).toMatch(/^(A{5}|B{5}|C{5})$/);
+    for (const r of columnsPlanted()) expect(r).toMatch(/^(A{5}|B{5}|C{5})$/);
+  });
+  it("does not mix species in a column when another fills it whole", async () => {
+    Object.assign(S, { plantMode: "priority", plantOrder: ["Aloe", "Beet", "Carrot"] });
+    await doPlant(snapshot({ ...dirt, seeds: { Aloe: 7, Beet: 6, Carrot: 10 } }), true);
+    expect(columnsPlanted()).toEqual(["AAAAA", "BBBBB", "CCCCC", "CCCCC"]);
+  });
+  it("plants a much better species even when it does not fill a column", async () => {
+    S.plantMode = "profit";
+    await doPlant(snapshot({ ...dirt, seeds: { Leek: 3, Carrot: 30 } }), true);
+    expect(columnsPlanted()[0]).toBe("LLLCC");
+  });
+  it("makes one column of the best tree when multi-harvest plants are skipped", async () => {
+    Object.assign(S, { plantMode: "profit", plantSkipMulti: true, treeColumn: true });
+    const seeds = { DragonFruit: 12, Pepper: 12, Apple: 12, Carrot: 30 };
+    await doPlant(snapshot({ ...dirt, seeds }), true);
+    expect(columnsPlanted()).toEqual(["DDDDD", "CCCCC", "CCCCC", "CCCCC"]);
+    vi.mocked(cmdPlant).mockClear(); S.treeColumn = false;
+    await doPlant(snapshot({ ...dirt, seeds }), true);
+    expect(columnsPlanted()).toEqual(Array(4).fill("CCCCC"));
   });
   it("falls back to tile order without the map width", async () => {
     S.plantMode = "priority";

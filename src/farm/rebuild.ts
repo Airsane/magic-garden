@@ -1,4 +1,4 @@
-// Předělání farmy lopatou: vykope, co ruší řádky, a hned osází prázdná místa.
+// Předělání farmy lopatou: vykope, co ruší sloupce, a hned osází prázdná místa.
 //
 // Vykopání nejde vrátit, proto se spouští jen ručně, po potvrzení přesného seznamu,
 // a každá rostlina se těsně před vykopáním znovu zkontroluje. Nikdy se nekope
@@ -8,7 +8,7 @@
 import { S } from "../config";
 import { plantInfo } from "../data/catalog";
 import type { TileObject } from "../game/garden";
-import { gardenRows } from "../game/layout";
+import { gardenColumns } from "../game/layout";
 import { orderByProfit } from "../game/planting";
 import { planRebuild } from "../game/rebuild";
 import { readGame, type GameSnapshot } from "../game/reader";
@@ -18,7 +18,7 @@ import { renderLive, state } from "../state";
 import { fmtShort } from "../util/format";
 import { countBy, sleep } from "../util/misc";
 import { foodToPlant, plantsKeptForPets } from "./petfood";
-import { doPlant, mayPlant, plantCandidates, plantSeeds, profitContext } from "./plant";
+import { doPlant, mayPlant, plantCandidates, plantSeeds, profitContext, topTrees, treePlan } from "./plant";
 
 /** Smí se rostlina vykopat (bez ohledu na mazlíčky)? */
 export function isDiggable(o: TileObject | null | undefined, now: number): boolean {
@@ -35,7 +35,9 @@ export function isDiggable(o: TileObject | null | undefined, now: number): boole
 /** Políčka, na kterých se smí kopat. */
 function diggableTiles(game: GameSnapshot): Set<number> {
   const now = Date.now();
-  const can = (t: number) => isDiggable(game.tiles?.[t], now);
+  // stromy s výjimkou se nekopou nikdy
+  const trees = new Set(topTrees(game));
+  const can = (t: number) => isDiggable(game.tiles?.[t], now) && !trees.has(game.tiles![t]!.species!);
   const kept = plantsKeptForPets(game, (t) => !can(t));
   return new Set((game.owned || []).filter((t) => can(t) && !kept.has(t)));
 }
@@ -47,14 +49,20 @@ function makePlan(game: GameSnapshot) {
   // semínka na jídlo, které na poli chybí, nechat na závěrečné sázení
   for (const sp of foodToPlant(game, left)) left.set(sp, left.get(sp)! - 1);
   const can = diggableTiles(game);
-  return planRebuild({
-    rows: gardenRows(game.owned!, game.positions!),
+  const trees = treePlan(game, game.positions!, (t) => !game.tiles?.[t] || can.has(t));
+  const treeTiles = new Set(trees.map((p) => p.tile));
+  const plan = planRebuild({
+    columns: gardenColumns(game.owned!, game.positions!).map((column) => column.filter((t) => !treeTiles.has(t))),
     speciesAt: (t) => { const o = game.tiles?.[t]; return o?.objectType === "plant" ? o.species || "?" : null; },
     occupied: (t) => !!game.tiles?.[t],
     diggable: (t) => can.has(t),
     wanted: mayPlant,
     left,
   });
+  // sloupec stromů má přednost
+  plan.dig.unshift(...trees.filter((p) => game.tiles?.[p.tile]).map((p) => ({ tile: p.tile, sp: game.tiles![p.tile]!.species! })));
+  plan.plant.unshift(...trees);
+  return plan;
 }
 
 const list = (items: { sp: string }[]) =>
@@ -71,9 +79,9 @@ export async function rebuildFarm(ask: (text: string) => boolean): Promise<void>
 
     const plan = makePlan(game);
     if (!plan.dig.length) {
-      addLog(plan.skippedRows
-        ? `⛏ Nekopu – na srovnání ${plan.skippedRows} řádků chybí semínka jednoho druhu`
-        : "⛏ Není co předělat – zbylé rostliny jsou chráněné nebo už tvoří řádky", "warn");
+      addLog(plan.skippedColumns
+        ? `⛏ Nekopu – na srovnání ${plan.skippedColumns} sloupců chybí semínka jednoho druhu`
+        : "⛏ Není co předělat – zbylé rostliny jsou chráněné nebo už tvoří sloupce", "warn");
       return;
     }
     const cost = plan.dig.reduce((a, d) => a + (plantInfo(d.sp)?.seedPrice ?? 0), 0);
@@ -81,7 +89,7 @@ export async function rebuildFarm(ask: (text: string) => boolean): Promise<void>
     const ok = ask(
       `Vykopat ${plan.dig.length} rostlin? Nejde to vrátit.\n\n${list(plan.dig)}\n(semínka za ${fmtShort(cost)} mincí)\n\n` +
       `Místo nich a na volná políčka zasadím: ${list(plan.plant)}` +
-      (plan.skippedRows ? `\n\n${plan.skippedRows} řádků nechám být, chybí na ně semínka.` : "") +
+      (plan.skippedColumns ? `\n\n${plan.skippedColumns} sloupců nechám být, chybí na ně semínka.` : "") +
       (unknown.length ? `\n\nPozor: nevím, co jí ${unknown.join(", ")}, jejich jídlo nemůžu ohlídat.` : ""));
     if (!ok) { addLog("⛏ Předělání zrušeno"); return; }
 

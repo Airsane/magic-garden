@@ -2,7 +2,7 @@
 
 import { S, save } from "../../config";
 import { plantInfo } from "../../data/catalog";
-import { plantCandidates, profitContext, skippedAsMulti } from "../../farm/plant";
+import { plantCandidates, profitContext, skippedAsMulti, topTrees } from "../../farm/plant";
 import { gardenPlants } from "../../farm/petfood";
 import { rebuildFarm } from "../../farm/rebuild";
 import type { GardenSummary } from "../../game/garden";
@@ -37,7 +37,8 @@ function drawSeeds(root: HTMLElement): void {
   const ctx = profitContext(state.game);
   const order = byProfit ? orderByProfit(S.plantOrder, ctx) : S.plantOrder;
   const rates = byProfit ? order.map((sp) => { const r = profitRate(sp, ctx); return r == null ? "? / h" : fmtShort(r) + " / h"; }) : [];
-  const key = [S.plantMode, S.plantSkipMulti, rates.join("|")].join("#") + "#" + order.join("|") + "#" + S.plantDisabled.join("|") + "#" + order.map((s) => seeds[s] || 0).join(",");
+  const trees = topTrees(state.game);
+  const key = [S.plantMode, S.plantSkipMulti, trees.join(","), rates.join("|")].join("#") + "#" + order.join("|") + "#" + S.plantDisabled.join("|") + "#" + order.map((s) => seeds[s] || 0).join(",");
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   if (!order.length) { box.innerHTML = `<div class="muted">V batohu nemáš žádná semínka</div>`; return; }
@@ -48,10 +49,10 @@ function drawSeeds(root: HTMLElement): void {
     const right = byProfit
       ? ""
       : `<span class="mv" data-up="${i}" title="Výš">▲</span><span class="mv" data-down="${i}" title="Níž">▼</span>`;
-    const note = skipped ? "nesází se" : rates[i];
+    const note = skipped ? (trees.includes(sp) ? "🌳 1 sloupec" : "nesází se") : rates[i];
     return `<div class="sp">
         <input type="checkbox" data-en="${esc(sp)}"${on ? " checked" : ""}>
-        <span class="n"${q && !skipped ? "" : ' style="opacity:.45"'}>${i + 1}. ${esc(sp)}</span>
+        <span class="n"${q && (!skipped || trees.includes(sp)) ? "" : ' style="opacity:.45"'}>${i + 1}. ${esc(sp)}</span>
         ${note ? `<span class="q">${note}</span>` : ""}
         <span class="q">${fmt(q)} ks</span>${right}</div>`;
   }).join("") + `<div class="muted" style="font-size:10.5px;margin-top:4px">Druhy bez semínek se přeskočí.${byProfit ? " Počítá i s tím, jak rychle skript stíhá sklízet a sázet. „?“ = dobu růstu neznám, jednorázový druh nejdřív zkusím v jednom kuse." : ""}</div>`;
@@ -106,8 +107,10 @@ export const plantTab: TabView = {
           <option value="rotate">Střídat druhy</option>
           <option value="profit">Podle zisku</option></select></label>
         ${cb("plantSkipMulti", "Nesázet rostliny na víc sklizní (stromy, keře…)")}
-        ${cb("plantRows", "Sázet do řádků (jeden řádek = jeden druh)")}
-        <div class="muted" style="font-size:10.5px">Načatý řádek se doplní stejným druhem, i když je jiný výš v pořadí.</div>
+        ${cb("treeColumn", "Výjimka: 1 sloupec nejvýdělečnějšího stromu 🌳")}
+        <div class="muted" style="font-size:10.5px">Z 10 nejvýdělečnějších stromů a keřů zasadím ten nejlepší, na který máš semínka. Druhý sloupec nezačnu. Semínka stromů si kupuješ sám. Funguje jen se sázením do sloupců.</div>
+        ${cb("plantRows", "Sázet do sloupců (jeden sloupec = jeden druh)")}
+        <div class="muted" style="font-size:10.5px">Načatý sloupec se doplní stejným druhem, i když je jiný výš v pořadí.</div>
         ${num("seedReserve", "Nechat v batohu (ks)", 0)}
         <h4>Semínka · pořadí sázení</h4>
         <div data-seeds></div>
@@ -117,7 +120,7 @@ export const plantTab: TabView = {
         <h4>Nikdy nevykopat <span class="muted" style="text-transform:none;letter-spacing:0">(klikni)</span></h4>
         <div class="chips" data-chips="digProtected"></div>
         <div class="btns"><button class="btn" data-rebuild>⛏ Předělat farmu…</button></div>
-        <div class="muted" style="font-size:10.5px">Vykope, co ruší řádky, a hned osází. Nejdřív ukáže seznam a zeptá se. Zralé, zmutované a preserved plody, rostliny s neprodejným semínkem a jídlo pro mazlíčky nechá být.</div>
+        <div class="muted" style="font-size:10.5px">Vykope, co ruší sloupce, a hned osází. Nejdřív ukáže seznam a zeptá se. Zralé, zmutované a preserved plody, rostliny s neprodejným semínkem a jídlo pro mazlíčky nechá být.</div>
         <h4>Nákup semínek</h4>
         ${cb("buyOn", "Kupovat semínka (jen jednorázové rostliny)")}
         ${cb("buyBest", "Kupovat jen nejvýdělečnější")}

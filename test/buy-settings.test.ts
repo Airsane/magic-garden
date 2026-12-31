@@ -3,7 +3,7 @@ import { clampField, DEFAULTS } from "../src/config";
 
 describe("buy settings", () => {
   it("has safe defaults", () => {
-    expect(DEFAULTS).toMatchObject({ buyOn: false, buyTarget: 10, buyCoinReserve: 0, buyDisabled: [], buyBest: true, buyBestCount: 3, buyMaxGrowH: 6, buyWeather: true, weatherTarget: 30, waitWeather: true });
+    expect(DEFAULTS).toMatchObject({ buyOn: false, buyTarget: 10, buyCoinReserve: 0, buyDisabled: [], buyBest: true, buyBestCount: 3, buyMaxGrowH: 6, buyWeather: true, weatherTarget: 30, waitWeather: true, treeColumn: false });
   });
 });
 

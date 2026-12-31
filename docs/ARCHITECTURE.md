@@ -141,17 +141,20 @@ a po 3 neúspěších obchod do obnovení stránky vynechá.
 minutu × přírůstek ceny převýší zisk políčka za minutu, nejdéle do `weatherWindow.endsAtMs`.
 Pravidla mutací jsou ze hry: jedna ze skupiny, jen Wet + Chilled = Frozen.
 
-## Sázení do řádků
+## Sázení do sloupců
 
-`game/layout.ts` drží v každém řádku zahrady jeden druh (`plantRows`). Řádek je souvislá
-vodorovná řada políček; polohu dává `mapAtom`: globální index = `x + y × cols`. Načatý
-řádek se doplní druhem, který v něm roste, prázdný dostane druh podle režimu sázení.
+`game/layout.ts` drží v každém sloupci zahrady jeden druh (`plantRows`). Sloupec je souvislá
+svislá řada políček; polohu dává `mapAtom`: globální index = `x + y × cols`. Načatý
+sloupec se doplní druhem, který v něm roste, prázdný dostane druh podle režimu sázení,
+přednostně takový, na který jsou semínka pro celý sloupec (v režimu podle zisku neplatí, když
+jiný vynáší víc než dvojnásobek). `treeColumn` je výjimka z `plantSkipMulti`: `planTreeColumn`
+osází nejvýš jeden sloupec jedním z 10 nejvýdělečnějších stromů; ty se pak nikdy nevykopou.
 Bez `cols` se sází podle čísla políčka.
 
 ## Předělání farmy a jídlo pro mazlíčky
 
 `farm/rebuild.ts` se spouští jen tlačítkem a po potvrzení seznamu. `game/rebuild.ts` vybere
-pro řádek druh s nejmenším kopáním, na který stačí semínka v batohu. První vykopání se
+pro sloupec druh s nejmenším kopáním, na který stačí semínka v batohu. První vykopání se
 ověří, než se pošlou další, a každá rostlina se před vykopáním znovu zkontroluje
 (`isDiggable` + jídlo pro mazlíčky).
 

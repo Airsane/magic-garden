@@ -136,8 +136,8 @@ src/
     growtimes.ts         doby růstu (katalog, záložně naučené ze zahrady)
     profit.ts            zisk z pěstování, žebříček plodin
     petfood.ts           zásoba jídla: kolik kusů nechat mazlíčkům
-    rebuild.ts           předělání farmy: co vykopat, aby řádky měly jeden druh
-    layout.ts            sázení do řádků: jeden řádek = jeden druh
+    rebuild.ts           předělání farmy: co vykopat, aby sloupce měly jeden druh
+    layout.ts            sázení do sloupců: jeden sloupec = jeden druh, sloupec stromů
     planting.ts          sázení podle zisku: zisk políčka za hodinu, plán, návratnost stromů
     weather.ts           počasí a mutace: vyplatí se počkat se sklizní?
     shop.ts              obchody se semínky (i podle počasí): sklad, plán nákupu, ověření, příkaz

@@ -4,8 +4,8 @@ import { S, save } from "../config";
 import { plantInfo } from "../data/catalog";
 import { allSlots, emptyTiles } from "../game/garden";
 import { defaultTimes } from "../game/growtimes";
-import { gardenRows, planRows, type Positions } from "../game/layout";
-import { needsTrial, orderByProfit, planByProfit, type ProfitContext } from "../game/planting";
+import { gardenColumns, planColumns, planTreeColumn, type Positions } from "../game/layout";
+import { investments, needsTrial, orderByProfit, planByProfit, profitRate, type ProfitContext } from "../game/planting";
 import { readGame, type GameSnapshot } from "../game/reader";
 import { addLog } from "../log";
 import { cmdPlant } from "../net/commands";
@@ -50,28 +50,61 @@ type Plan = { tile: number; sp: string }[];
 /** Další druh v režimu střídání. */
 const nextRotated = (cands: readonly string[]): string => cands[rotateIdx++ % cands.length]!;
 
-/** Plán po řádcích zahrady: jeden řádek = jeden druh. */
-function planInRows(game: GameSnapshot, free: number[], positions: Positions): Plan {
+/** Kolik nejvýdělečnějších stromů a keřů smí mít vlastní sloupec. */
+const TOP_TREES = 10;
+
+/** Stromy, pro které platí výjimka „jeden sloupec“, od nejvýdělečnějšího (bez výjimky žádné). */
+export const topTrees = (game: Pick<GameSnapshot, "tiles" | "players" | "owned">): string[] =>
+  S.plantSkipMulti && S.treeColumn && S.plantRows
+    ? investments(null, profitContext(game)).slice(0, TOP_TREES).map((x) => x.species).filter((sp) => !S.plantDisabled.includes(sp))
+    : [];
+
+/** Co zasadit do sloupce stromů. `usable` = políčka, která jde osázet hned. */
+export function treePlan(game: GameSnapshot, positions: Positions, usable: (tile: number) => boolean): Plan {
+  const trees = topTrees(game);
+  if (!trees.length) return [];
+  const speciesAt = (t: number) => { const o = game.tiles?.[t]; return o?.objectType === "plant" ? o.species || null : null; };
+  return planTreeColumn({
+    columns: gardenColumns(game.owned || [], positions),
+    speciesAt, usable, trees,
+    temporary: (t) => plantInfo(speciesAt(t) || "")?.harvest === "Single",
+    left: new Map(trees.map((sp) => [sp, (game.seeds[sp] || 0) - S.seedReserve])),
+  });
+}
+
+/** O kolik víc musí vynášet druh, na který nejsou semínka pro celý sloupec, aby dostal přednost. */
+const PARTIAL_BONUS = 2;
+
+/** Plán po sloupcích zahrady: jeden sloupec = jeden druh. */
+function planInColumns(game: GameSnapshot, free: number[], positions: Positions): Plan {
   const ctx = profitContext(game);
   const byProfit = S.plantMode === "profit";
   const cands = plantCandidates(game.seeds);
   const order = byProfit ? orderByProfit(cands, ctx) : cands;
   const left = new Map(order.map((sp) => [sp, game.seeds[sp]! - S.seedReserve]));
   const food = foodToPlant(game, left);
-  return planRows({
-    rows: gardenRows(game.owned || [], positions),
-    free,
+  const trees = treePlan(game, positions, (t) => free.includes(t));
+  const taken = new Set(trees.map((p) => p.tile));
+  return trees.concat(planColumns({
+    columns: gardenColumns(game.owned || [], positions),
+    free: free.filter((t) => !taken.has(t)),
     speciesAt: (t) => { const o = game.tiles?.[t]; return o?.objectType === "plant" ? o.species || null : null; },
     left,
     trials: [...food, ...(byProfit ? order.filter((sp) => needsTrial(sp, ctx) && !food.includes(sp)) : [])],
-    pick: (left) => {
+    pick: (left, need) => {
       const have = order.filter((sp) => left.get(sp)! > 0);
-      return !have.length ? null : S.plantMode === "rotate" ? nextRotated(have) : have[0]!;
+      // přednost má druh na celý sloupec, ať se druhy v jednom sloupci nemíchají
+      const whole = have.filter((sp) => left.get(sp)! >= need);
+      if (!have.length) return null;
+      if (S.plantMode === "rotate") return nextRotated(whole.length ? whole : have);
+      const [best, full] = [have[0]!, whole[0]];
+      if (!full) return best;
+      return byProfit && (profitRate(best, ctx) ?? 0) > PARTIAL_BONUS * (profitRate(full, ctx) ?? 0) ? best : full;
     },
-  });
+  }));
 }
 
-/** Plán podle čísla políčka (vypnuté řádky nebo neznámá mapa). */
+/** Plán podle čísla políčka (vypnuté sloupce nebo neznámá mapa). */
 function planByIndex(game: GameSnapshot, free: number[]): Plan {
   const stock = { ...game.seeds };
   const food = foodToPlant(game, new Map(plantCandidates(stock).map((sp) => [sp, stock[sp]! - S.seedReserve])));
@@ -95,7 +128,7 @@ export async function doPlant(game: GameSnapshot, force: boolean): Promise<numbe
   if (!game.owned) { if (force) addLog("Nevím, která políčka jsou tvoje – mapa se ještě nenačetla", "warn"); return 0; }
   const free = emptyTiles(game);
   if (!free.length) return 0;
-  const plan = (S.plantRows && game.positions ? planInRows(game, free, game.positions) : planByIndex(game, free)).slice(0, S.maxPerCycle);
+  const plan = (S.plantRows && game.positions ? planInColumns(game, free, game.positions) : planByIndex(game, free)).slice(0, S.maxPerCycle);
   if (!plan.length) {
     if (force) addLog("Nemám co sázet – žádná povolená semínka", "warn");
     return 0;

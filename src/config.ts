@@ -34,7 +34,9 @@ export interface Settings {
   plantDisabled: string[];
   /** nesázet rostliny na víc sklizní (stromy, keře…) */
   plantSkipMulti: boolean;
-  /** v jednom řádku zahrady držet jeden druh */
+  /** výjimka z `plantSkipMulti`: jeden sloupec nejvýdělečnějšího stromu z batohu */
+  treeColumn: boolean;
+  /** v jednom sloupci zahrady držet jeden druh (klíč je z doby, kdy se sázelo do řádků) */
   plantRows: boolean;
   // předělání farmy lopatou (jen ručně)
   /** smí vykopat i rostliny na víc sklizní */
@@ -110,6 +112,7 @@ export const DEFAULTS: Settings = {
   plantOrder: [],
   plantDisabled: [],
   plantSkipMulti: false,
+  treeColumn: false,
   plantRows: true,
   digMulti: false,
   digProtected: [],

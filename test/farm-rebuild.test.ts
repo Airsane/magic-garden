@@ -5,14 +5,14 @@ vi.hoisted(() => { (globalThis as Record<string, unknown>).window ??= globalThis
 
 type Any = Record<string, any>;
 const FUTURE = Date.now() + 3_600_000;
-const COLS = 5;
+const COLS = 5; // políček ve sloupci
 const world = { tiles: {} as Any, seeds: {} as Record<string, number>, pets: [] as Any[] | null, shovel: true, coins: 1e6, offers: [] as Any[] };
 const plant = (species: string, slot: Any = {}): Any => ({ objectType: "plant", species, slots: [{ species, startTime: 1, endTime: FUTURE, mutations: [], ...slot }] });
 const tileCount = 10;
 const snap = (): any => structuredClone({
   tiles: world.tiles, seeds: world.seeds, pets: world.pets, coins: world.coins, players: 1, cropItems: [], favorites: new Set(), seedOffers: world.offers, journal: null,
   owned: Array.from({ length: tileCount }, (_, i) => i),
-  positions: new Map(Array.from({ length: tileCount }, (_, i) => [i, { x: i % COLS, y: Math.floor(i / COLS) }])),
+  positions: new Map(Array.from({ length: tileCount }, (_, i) => [i, { x: Math.floor(i / COLS), y: i % COLS }])),
 });
 
 vi.mock("../src/game/reader", () => ({ readGame: vi.fn(async () => snap()) }));
@@ -35,7 +35,7 @@ const { doBuy } = await import("../src/farm/buy");
 const { doPlant } = await import("../src/farm/plant");
 const { cmdBuySeed, cmdDig, cmdHarvest } = await import("../src/net/commands");
 
-const rows = () => [0, 1].map((r) => Array.from({ length: COLS }, (_, i) => world.tiles[r * COLS + i]?.species?.[0] ?? ".").join(""));
+const columns = () => [0, 1].map((r) => Array.from({ length: COLS }, (_, i) => world.tiles[r * COLS + i]?.species?.[0] ?? ".").join(""));
 const setup = (list: (Any | string)[]) => { world.tiles = Object.fromEntries(list.map((p, i) => [i, typeof p === "string" ? plant(p) : p])); };
 const yes = vi.fn((_: string) => true);
 
@@ -48,11 +48,11 @@ beforeEach(() => {
 
 describe("rebuildFarm", () => {
   const mixed = ["Carrot", "Carrot", "Beet", "Carrot", "Aloe", "Beet", "Aloe", "Beet", "Beet", "Beet"];
-  it("turns a mixed garden into rows after confirmation", async () => {
+  it("turns a mixed garden into columns after confirmation", async () => {
     setup(mixed); world.seeds = { Carrot: 2, Beet: 1 };
     await rebuildFarm(yes);
     expect(yes.mock.calls[0]![0]).toContain("Vykopat 3 rostlin");
-    expect(rows()).toEqual(["CCCCC", "BBBBB"]);
+    expect(columns()).toEqual(["CCCCC", "BBBBB"]);
     expect(state.running).toBe(false);
   });
   it("digs nothing when refused, when seeds are missing or a cycle runs", async () => {
@@ -83,7 +83,15 @@ describe("rebuildFarm", () => {
     expect(cmdDig).not.toHaveBeenCalled();
     S.digMulti = true;
     await rebuildFarm(yes);
-    expect(rows()).toEqual(["CCCCC", "CCCCC"]);
+    expect(columns()).toEqual(["CCCCC", "CCCCC"]);
+  });
+  it("makes room for one tree column and never digs those trees", async () => {
+    setup(Array(10).fill("Beet")); world.tiles[7] = plant("DragonFruit");
+    world.seeds = { DragonFruit: 9, Beet: 9 };
+    Object.assign(S, { plantSkipMulti: true, treeColumn: true, digMulti: true });
+    await rebuildFarm(yes);
+    expect(cmdDig).toHaveBeenCalledTimes(4);
+    expect(columns()).toEqual(["DDDDB", "BBDBB"]);
   });
   it("keeps plants the pets eat", async () => {
     setup(Array(10).fill("Apple")); world.seeds = { Carrot: 20 };
@@ -120,7 +128,7 @@ describe("pet reserve", () => {
   it("plants missing food first", async () => {
     setup([]); world.pets = [pet]; world.seeds = { Aloe: 20, Carrot: 9 }; S.plantOrder = ["Aloe", "Carrot"];
     await doPlant(snap(), false);
-    expect(rows()).toEqual(["AAAAA", "AAACC"]);
+    expect(columns()).toEqual(["AAAAA", "AAACC"]);
   });
   it("buys missing food even when it is not among the most profitable, but only once", async () => {
     setup([]); world.pets = [pet]; S.buyBestCount = 1;
