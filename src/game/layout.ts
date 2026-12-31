@@ -26,7 +26,7 @@ export interface RowOptions {
   speciesAt: (tile: number) => string | null;
   /** povolené druhy → kolik kusů se smí zasadit */
   left: ReadonlyMap<string, number>;
-  /** druhy, ze kterých se nejdřív zkusí jeden kus */
+  /** kusy, které se zasadí jako první, na konec zahrady (jídlo pro mazlíčky, zkušební kusy) */
   trials: readonly string[];
   /** další druh pro prázdný řádek; null = už není co sázet */
   pick: (left: ReadonlyMap<string, number>) => string | null;
@@ -34,7 +34,7 @@ export interface RowOptions {
 
 /**
  * Které semínko na které políčko:
- *  1. zkušební kusy na konec zahrady,
+ *  1. jídlo pro mazlíčky a zkušební kusy na konec zahrady,
  *  2. načaté řádky doplnit druhem, který v nich už roste,
  *  3. zbylé řádky od shora, každý jedním druhem podle `pick`.
  */
@@ -48,7 +48,10 @@ export function planRows(o: RowOptions): { tile: number; sp: string }[] {
   const freeIn = (row: readonly number[]) => row.filter((t) => free.has(t));
 
   const fromEnd = o.rows.flat().filter((t) => free.has(t)).reverse();
-  o.trials.filter((sp) => (left.get(sp) || 0) > 0).slice(0, fromEnd.length).forEach((sp, i) => put(fromEnd[i]!, sp));
+  for (const sp of o.trials) {
+    if (!fromEnd.length) break;
+    if ((left.get(sp) || 0) > 0) put(fromEnd.shift()!, sp);
+  }
 
   // nejplnější řádky první, ať poslední semínka druhu dokončí, co je skoro hotové
   const started = o.rows.flatMap((row) => {

@@ -48,6 +48,7 @@ Posílané příkazy (`net/commands.ts`):
 | `PlantSeed` | `slot`, `species` |
 | `FeedPet` | `petItemId`, `cropItemId` |
 | `SellAllCrops` | – |
+| `RemoveGardenObject` | `slot`, `slotType: "Dirt"` – vykopání lopatou (nevratné) |
 | `LogItem` | `target: { kind: "growSlot", slot, slotsIndex }` – zápis plodu do sbírky |
 | `PurchaseShopItem` | `shop: "seed"`, `viewMode` (`"list"`/`"grid"` z localStorage hry), `item: { itemType: "Seed", species }`, `quantity?` (jen > 1) |
 
@@ -133,6 +134,17 @@ Používá to `farm/plant.ts` (`plantMode: "profit"`) a `farm/buy.ts` (`buyBest`
 vodorovná řada políček; polohu dává `mapAtom`: globální index = `x + y × cols`. Načatý
 řádek se doplní druhem, který v něm roste, prázdný dostane druh podle režimu sázení.
 Bez `cols` se sází podle čísla políčka.
+
+## Předělání farmy a jídlo pro mazlíčky
+
+`farm/rebuild.ts` se spouští jen tlačítkem a po potvrzení seznamu. `game/rebuild.ts` vybere
+pro řádek druh s nejmenším kopáním, na který stačí semínka v batohu. První vykopání se
+ověří, než se pošlou další, a každá rostlina se před vykopáním znovu zkontroluje
+(`isDiggable` + jídlo pro mazlíčky).
+
+`game/petfood.ts` páruje potřeby mazlíčků (`petReserve` kusů na každého) s plody nebo
+rostlinami. Používá to sklizeň (nechá zralé plody), sázení a nákup (doplní chybějící) a
+kopání. Vše kromě kopání platí jen se zapnutým krmením; sklizeň navíc jen s krmením ze zahrady.
 
 ## Pravidla mezi moduly
 

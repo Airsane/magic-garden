@@ -12,6 +12,7 @@ import { cmdPlant } from "../net/commands";
 import { renderLive, state } from "../state";
 import { allTime, saveAll, session } from "../stats";
 import { countBy, sleep } from "../util/misc";
+import { foodToPlant } from "./petfood";
 
 let rotateIdx = 0;
 
@@ -26,13 +27,16 @@ export const profitContext = (game: Pick<GameSnapshot, "tiles" | "players">): Pr
 export const skippedAsMulti = (species: string): boolean =>
   S.plantSkipMulti && plantInfo(species)?.harvest !== "Single";
 
+/** Smí se druh podle nastavení sázet? */
+export const mayPlant = (species: string): boolean => !S.plantDisabled.includes(species) && !skippedAsMulti(species);
+
 /**
  * Seřazený seznam druhů, které se smí sázet (pořadí = priorita).
  * Vedlejší efekt: nově objevené druhy přidá na konec `S.plantOrder`.
  */
 export function plantCandidates(seeds: Record<string, number>): string[] {
   for (const sp of Object.keys(seeds)) if (!S.plantOrder.includes(sp)) S.plantOrder.push(sp);
-  return S.plantOrder.filter((sp) => !S.plantDisabled.includes(sp) && !skippedAsMulti(sp) && (seeds[sp] || 0) > S.seedReserve);
+  return S.plantOrder.filter((sp) => mayPlant(sp) && (seeds[sp] || 0) > S.seedReserve);
 }
 
 type Plan = { tile: number; sp: string }[];
@@ -46,12 +50,14 @@ function planInRows(game: GameSnapshot, free: number[], positions: Positions): P
   const byProfit = S.plantMode === "profit";
   const cands = plantCandidates(game.seeds);
   const order = byProfit ? orderByProfit(cands, ctx) : cands;
+  const left = new Map(order.map((sp) => [sp, game.seeds[sp]! - S.seedReserve]));
+  const food = foodToPlant(game, left);
   return planRows({
     rows: gardenRows(game.owned || [], positions),
     free,
     speciesAt: (t) => { const o = game.tiles?.[t]; return o?.objectType === "plant" ? o.species || null : null; },
-    left: new Map(order.map((sp) => [sp, game.seeds[sp]! - S.seedReserve])),
-    trials: byProfit ? order.filter((sp) => needsTrial(sp, ctx)) : [],
+    left,
+    trials: [...food, ...(byProfit ? order.filter((sp) => needsTrial(sp, ctx) && !food.includes(sp)) : [])],
     pick: (left) => {
       const have = order.filter((sp) => left.get(sp)! > 0);
       return !have.length ? null : S.plantMode === "rotate" ? nextRotated(have) : have[0]!;
@@ -62,9 +68,12 @@ function planInRows(game: GameSnapshot, free: number[], positions: Positions): P
 /** Plán podle čísla políčka (vypnuté řádky nebo neznámá mapa). */
 function planByIndex(game: GameSnapshot, free: number[]): Plan {
   const stock = { ...game.seeds };
-  if (S.plantMode === "profit") return planByProfit(free, stock, S.seedReserve, plantCandidates(stock), profitContext(game));
-  const plan: Plan = [];
-  for (const tile of free.slice(0, S.maxPerCycle)) {
+  const food = foodToPlant(game, new Map(plantCandidates(stock).map((sp) => [sp, stock[sp]! - S.seedReserve])));
+  const plan: Plan = food.slice(0, free.length).map((sp, i) => ({ tile: free[i]!, sp }));
+  for (const p of plan) stock[p.sp]!--;
+  const rest = free.slice(plan.length);
+  if (S.plantMode === "profit") return plan.concat(planByProfit(rest, stock, S.seedReserve, plantCandidates(stock), profitContext(game)));
+  for (const tile of rest.slice(0, S.maxPerCycle)) {
     const cands = plantCandidates(stock);
     if (!cands.length) break;
     const sp = S.plantMode === "rotate" ? nextRotated(cands) : cands[0]!;
@@ -86,10 +95,16 @@ export async function doPlant(game: GameSnapshot, force: boolean): Promise<numbe
     return 0;
   }
 
+  return plantSeeds(plan, () => force || S.plantOn);
+}
+
+/** Zasadí plán a ověří ho. `go` = smí se pokračovat? Vrací počet skutečně zasazených. */
+export async function plantSeeds(plan: Plan, go: () => boolean): Promise<number> {
+  if (!plan.length) return 0;
   state.status = `Sázím ${plan.length}…`; renderLive();
   let sent = 0;
   for (const p of plan) {
-    if (!force && !S.plantOn) break;
+    if (!go()) break;
     if (!cmdPlant(p.tile, p.sp)) { state.status = "Není spojení se hrou"; break; }
     sent++;
     await sleep(S.gapMs);

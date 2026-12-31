@@ -35,6 +35,8 @@ export interface BuyOptions {
   order: readonly string[];
   /** kupovat jen nejvýnosnější druhy (místo `order`) */
   best?: BestOptions;
+  /** kolik kusů navíc koupit přednostně (jídlo pro mazlíčky): druh → počet */
+  food?: Record<string, number>;
 }
 
 export interface BestOptions {
@@ -94,15 +96,18 @@ export function planSeedPurchases(offers: readonly SeedOffer[], o: BuyOptions): 
       .map((x) => ({ ...x, target: Math.min(o.target, best.trialTarget) }));
     wanted = [...top, ...trials];
   }
-  const plan: SeedPurchase[] = [];
-  for (const x of wanted) {
+  const bought = new Map<string, SeedPurchase>();
+  const buy = (x: (typeof candidates)[number], want: number) => {
     const price = x.info!.seedPrice!;
-    const quantity = Math.min(x.remaining, x.target - (o.bag[x.species] ?? 0), Math.floor(budget / price));
-    if (quantity <= 0) continue;
-    plan.push({ species: x.species, quantity, cost: quantity * price });
+    const have = bought.get(x.species)?.quantity ?? 0;
+    const quantity = Math.min(x.remaining - have, want - have, Math.floor(budget / price));
+    if (quantity <= 0) return;
+    bought.set(x.species, { species: x.species, quantity: have + quantity, cost: (have + quantity) * price });
     budget -= quantity * price;
-  }
-  return plan;
+  };
+  for (const x of candidates) buy(x, o.food?.[x.species] ?? 0);
+  for (const x of wanted) buy(x, x.target - (o.bag[x.species] ?? 0));
+  return [...bought.values()];
 }
 
 /** Kolik od každého druhu opravdu přibylo (nejvýš tolik, kolik se kupovalo). */

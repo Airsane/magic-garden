@@ -9,12 +9,14 @@ import { renderLive, state } from "../state";
 import { countHarvest, saveAll, session } from "../stats";
 import { countBy, sleep } from "../util/misc";
 import { isHeldForJournal } from "./journal";
+import { cropsKeptForPets } from "./petfood";
 
 /** Sklidí zralé plody. Vrací počet skutečně sklizených (ověřeno novým čtením hry). */
 export async function doHarvest(game: GameSnapshot, force: boolean): Promise<number> {
   if (!force && (!S.harvestOn || Date.now() < state.backoffHarvest)) return 0;
   const now = Date.now();
-  const crops = allSlots(game.tiles).filter((c) => isRipe(c, now) && harvestable(c) && !isHeldForJournal(c)).slice(0, S.maxPerCycle);
+  const kept = cropsKeptForPets(game);
+  const crops = allSlots(game.tiles).filter((c) => isRipe(c, now) && harvestable(c) && !isHeldForJournal(c) && !kept.has(cropKey(c))).slice(0, S.maxPerCycle);
   if (!crops.length) return 0;
 
   state.status = `Sklízím ${crops.length}…`; renderLive();

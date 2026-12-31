@@ -3,6 +3,8 @@
 import { S, save } from "../../config";
 import { plantInfo } from "../../data/catalog";
 import { plantCandidates, profitContext, skippedAsMulti } from "../../farm/plant";
+import { gardenPlants } from "../../farm/petfood";
+import { rebuildFarm } from "../../farm/rebuild";
 import type { GardenSummary } from "../../game/garden";
 import { orderByProfit, profitRate } from "../../game/planting";
 import { state } from "../../state";
@@ -83,6 +85,17 @@ function drawBuyChips(root: HTMLElement): void {
   });
 }
 
+/** Štítky "nikdy nevykopat": druhy, které teď rostou. */
+function drawDigChips(root: HTMLElement): void {
+  drawToggleChips({
+    box: root.querySelector('[data-chips="digProtected"]'),
+    list: "digProtected",
+    all: new Set([...gardenPlants(state.game).map((p) => p.species), ...S.digProtected]),
+    emptyText: "Zahrada je prázdná",
+    redraw: () => drawDigChips(root),
+  });
+}
+
 export const plantTab: TabView = {
   icon: "🌱",
   title: "Sázení",
@@ -99,6 +112,12 @@ export const plantTab: TabView = {
         <h4>Semínka · pořadí sázení</h4>
         <div data-seeds></div>
         <div class="btns"><button class="btn" data-run="plant">🌱 Zasadit teď</button></div>
+        <h4>Předělat farmu lopatou</h4>
+        ${cb("digMulti", "Smí vykopat i stromy a keře (víc sklizní)")}
+        <h4>Nikdy nevykopat <span class="muted" style="text-transform:none;letter-spacing:0">(klikni)</span></h4>
+        <div class="chips" data-chips="digProtected"></div>
+        <div class="btns"><button class="btn" data-rebuild>⛏ Předělat farmu…</button></div>
+        <div class="muted" style="font-size:10.5px">Vykope, co ruší řádky, a hned osází. Nejdřív ukáže seznam a zeptá se. Zralé, zmutované a preserved plody, rostliny s neprodejným semínkem a jídlo pro mazlíčky nechá být.</div>
         <h4>Nákup semínek</h4>
         ${cb("buyOn", "Kupovat semínka (jen jednorázové rostliny)")}
         ${cb("buyBest", "Kupovat jen nejvýdělečnější")}
@@ -109,7 +128,17 @@ export const plantTab: TabView = {
         <div class="chips" data-chips="buyDisabled"></div>
         <div class="btns"><button class="btn" data-run="buy">🛒 Koupit teď</button></div>
         <div class="muted" style="font-size:10.5px">Keře a stromy (víc sklizní) se nekupují nikdy.</div>`,
+  bindForm(box) {
+    box.querySelector("[data-rebuild]")?.addEventListener("click", () => {
+      if (state.rebuilding) { state.rebuilding = false; return; }
+      rebuildFarm((text) => confirm(text));
+    });
+  },
   live({ live, root, sum, statusHTML }) {
+    const dig = root.querySelector<HTMLElement>("[data-rebuild]");
+    const label = state.rebuilding ? "⏹ Zastavit" : "⛏ Předělat farmu…";
+    if (dig && dig.textContent !== label) dig.textContent = label;
+    drawDigChips(root);
     live.innerHTML = plantLiveHTML(sum) + statusHTML;
     drawSeeds(root);
     drawBuyChips(root);

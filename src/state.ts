@@ -18,6 +18,8 @@ export const state = {
   status: "Připraveno",
   /** právě běží `cycle()` */
   running: false,
+  /** právě se předělává farma; false = zastavit */
+  rebuilding: false,
   /** právě se krmí (UI pak nepřekresluje karty mazlíčků) */
   feedRunning: false,
   /** do kdy je sklizeň / sázení v pauze po neúspěchu (timestamp) */

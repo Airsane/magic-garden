@@ -135,6 +135,8 @@ src/
     value.ts             hodnota pole a batohu
     growtimes.ts         doby růstu naučené ze zahrady
     profit.ts            zisk z pěstování, žebříček plodin
+    petfood.ts           zásoba jídla: kolik kusů nechat mazlíčkům
+    rebuild.ts           předělání farmy: co vykopat, aby řádky měly jeden druh
     layout.ts            sázení do řádků: jeden řádek = jeden druh
     planting.ts          sázení podle zisku: zisk políčka za hodinu, plán
     shop.ts              obchod se semínky: sklad, plán nákupu, ověření, příkaz
@@ -143,6 +145,8 @@ src/
     loop.ts              hlavní kolo (sbírka → sklizeň → krmení → prodej → nákup → sázení), časovač
     harvest.ts           sklizeň
     plant.ts             sázení
+    petfood.ts           jídlo pro mazlíčky při sklizni, sázení, nákupu a kopání
+    rebuild.ts           předělání farmy lopatou (jen ručně, po potvrzení)
     feed.ts              krmení
     buy.ts               nákup semínek jednorázových rostlin
     journal.ts           zápis plodů do sbírky

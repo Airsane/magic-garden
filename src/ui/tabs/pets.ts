@@ -67,6 +67,8 @@ export const petsTab: TabView = {
         <h4>Krmení</h4>
         ${num("feedBelow", "Krmit pod sytostí (%)", 1, 99)}
         ${num("feedTarget", "Krmit až do (%)", 2, 100)}
+        ${num("petReserve", "Nechat jídla pro každého mazlíčka (ks)", 0, 20)}
+        <div class="muted" style="font-size:10.5px">Tolik zralých plodů zůstane na poli. Když jídlo neroste, přednostně se koupí a zasadí. Při předělání farmy se nevykope.</div>
         ${cb("feedMutated", "Smí jíst plody s mutací")}
         ${cb("feedFromGarden", "Když chybí jídlo, sklidit ho ze zahrady")}
         ${cb("notifyHungry", "Upozornit, když není čím krmit")}

@@ -34,6 +34,11 @@ export interface Settings {
   plantSkipMulti: boolean;
   /** v jednom řádku zahrady držet jeden druh */
   plantRows: boolean;
+  // předělání farmy lopatou (jen ručně)
+  /** smí vykopat i rostliny na víc sklizní */
+  digMulti: boolean;
+  /** druhy, které se nikdy nevykopou */
+  digProtected: string[];
   /** kolik semínek od druhu nechat v batohu */
   seedReserve: number;
   // nákup semínek (jen jednorázové rostliny)
@@ -60,6 +65,8 @@ export interface Settings {
   feedFromGarden: boolean;
   /** plodiny, které se nikdy nekrmí */
   feedBanned: string[];
+  /** kolik kusů jídla držet na poli pro každého mazlíčka */
+  petReserve: number;
   /** upozornit, když hladový mazlíček nemá co jíst */
   notifyHungry: boolean;
   // obecné
@@ -95,6 +102,8 @@ export const DEFAULTS: Settings = {
   plantDisabled: [],
   plantSkipMulti: false,
   plantRows: true,
+  digMulti: false,
+  digProtected: [],
   seedReserve: 0,
   buyOn: false,
   buyTarget: 10,
@@ -108,6 +117,7 @@ export const DEFAULTS: Settings = {
   feedMutated: false,
   feedFromGarden: true,
   feedBanned: [],
+  petReserve: 2,
   notifyHungry: true,
   intervalSec: 10,
   gapMs: 450,
@@ -148,6 +158,7 @@ export function clampField(k: FieldKey, v: number): number {
     case "intervalSec": return Math.max(3, v || DEFAULTS.intervalSec);
     case "minSize": return Math.min(100, Math.max(50, v || 50));
     case "maxPerCycle": return Math.max(1, v || 1);
+    case "petReserve": return Math.min(20, Math.max(0, Math.floor(v) || 0));
     case "seedReserve": return Math.max(0, v || 0);
     case "feedBelow": return Math.min(99, Math.max(1, v || 40));
     case "feedTarget": return Math.min(100, Math.max(S.feedBelow + 1, v || 90));

@@ -48,3 +48,16 @@ ve všech režimech. Řádek = souvislá vodorovná řada políček (ulička ho 
 se doplní druhem, který v něm roste, i když je jiný výnosnější; prázdný řádek dostane druh
 podle režimu (střídání střídá po řádcích). Zkušební kusy jdou na konec zahrady. Když nejde
 zjistit poloha políček, sází se podle čísla. Rostoucí rostliny se nepřesazují.
+
+## Doplněk: lopata a jídlo pro mazlíčky
+
+Zadání: možnost ničit rostliny lopatou při předělání farmy a počítat s jídlem pro mazlíčky.
+
+- Tlačítko „Předělat farmu…“, nikdy automaticky: seznam → potvrzení → kopání → sázení.
+  Druhé kliknutí zastaví.
+- Kope se jen v řádcích, na které stačí semínka jednoho druhu.
+- Nikdy: zralé, zmutované a preserved plody, druh bez ceny semínka nebo mimo katalog,
+  `digProtected`, jídlo mazlíčků; rostliny na víc sklizní jen s `digMulti` (výchozí vypnuto).
+- `petReserve` (výchozí 2 na mazlíčka): na poli zůstane tolik zralých plodů, chybějící
+  jídlo se přednostně koupí (nejlevnější jednorázové) a zasadí na konec zahrady.
+  Respektuje „nikdy nekrmit“, vypnuté druhy a volbu nesázet rostliny na víc sklizní.
