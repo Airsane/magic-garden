@@ -2,8 +2,9 @@
 
 import { S, save } from "../../config";
 import { plantInfo } from "../../data/catalog";
-import { plantCandidates } from "../../farm/plant";
+import { plantCandidates, profitContext, skippedAsMulti } from "../../farm/plant";
 import type { GardenSummary } from "../../game/garden";
+import { orderByProfit, profitRate } from "../../game/planting";
 import { state } from "../../state";
 import { session } from "../../stats";
 import { esc, fmt, fmtShort } from "../../util/format";
@@ -24,26 +25,34 @@ function plantLiveHTML(sum: GardenSummary | null): string {
       ${Object.keys(session.plantedSpecies).length ? "<h4>Nejvíc zasazeno</h4>" + bars(session.plantedSpecies, 4) : ""}`;
 }
 
-/** Seznam semínek s checkboxem (sázet/nesázet) a šipkami pro pořadí. */
+/** Seznam semínek s checkboxem (sázet/nesázet) a šipkami pro pořadí, v režimu podle zisku s mincemi za hodinu. */
 function drawSeeds(root: HTMLElement): void {
   const box = root.querySelector<HTMLElement>("[data-seeds]");
   if (!box) return;
   const seeds = state.game.seeds || {};
   plantCandidates(seeds); // doplní nové druhy do pořadí
-  const order = S.plantOrder;
-  const key = order.join("|") + "#" + S.plantDisabled.join("|") + "#" + order.map((s) => seeds[s] || 0).join(",");
+  const byProfit = S.plantMode === "profit";
+  const ctx = profitContext(state.game);
+  const order = byProfit ? orderByProfit(S.plantOrder, ctx) : S.plantOrder;
+  const rates = byProfit ? order.map((sp) => { const r = profitRate(sp, ctx); return r == null ? "? / h" : fmtShort(r) + " / h"; }) : [];
+  const key = [S.plantMode, S.plantSkipMulti, rates.join("|")].join("#") + "#" + order.join("|") + "#" + S.plantDisabled.join("|") + "#" + order.map((s) => seeds[s] || 0).join(",");
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   if (!order.length) { box.innerHTML = `<div class="muted">V batohu nemáš žádná semínka</div>`; return; }
   box.innerHTML = order.map((sp, i) => {
     const q = seeds[sp] || 0;
     const on = !S.plantDisabled.includes(sp);
+    const skipped = skippedAsMulti(sp);
+    const right = byProfit
+      ? ""
+      : `<span class="mv" data-up="${i}" title="Výš">▲</span><span class="mv" data-down="${i}" title="Níž">▼</span>`;
+    const note = skipped ? "nesází se" : rates[i];
     return `<div class="sp">
         <input type="checkbox" data-en="${esc(sp)}"${on ? " checked" : ""}>
-        <span class="n"${q ? "" : ' style="opacity:.45"'}>${i + 1}. ${esc(sp)}</span>
-        <span class="q">${fmt(q)} ks</span>
-        <span class="mv" data-up="${i}" title="Výš">▲</span><span class="mv" data-down="${i}" title="Níž">▼</span></div>`;
-  }).join("") + `<div class="muted" style="font-size:10.5px;margin-top:4px">Druhy bez semínek se přeskočí.</div>`;
+        <span class="n"${q && !skipped ? "" : ' style="opacity:.45"'}>${i + 1}. ${esc(sp)}</span>
+        ${note ? `<span class="q">${note}</span>` : ""}
+        <span class="q">${fmt(q)} ks</span>${right}</div>`;
+  }).join("") + `<div class="muted" style="font-size:10.5px;margin-top:4px">Druhy bez semínek se přeskočí.${byProfit ? " „?“ = dobu růstu ještě neznám, jednorázový druh nejdřív zkusím v jednom kuse." : ""}</div>`;
 
   const redraw = () => { save(); box.dataset.key = ""; drawSeeds(root); };
   box.querySelectorAll<HTMLInputElement>("[data-en]").forEach((c) => c.addEventListener("change", () => {
@@ -81,13 +90,17 @@ export const plantTab: TabView = {
         <h4>Jak sázet</h4>
         <label class="f">Režim<select data-k="plantMode">
           <option value="priority">Podle priority</option>
-          <option value="rotate">Střídat druhy</option></select></label>
+          <option value="rotate">Střídat druhy</option>
+          <option value="profit">Podle zisku</option></select></label>
+        ${cb("plantSkipMulti", "Nesázet rostliny na víc sklizní (stromy, keře…)")}
         ${num("seedReserve", "Nechat v batohu (ks)", 0)}
-        <h4>Semínka · pořadí = priorita</h4>
+        <h4>Semínka · pořadí sázení</h4>
         <div data-seeds></div>
         <div class="btns"><button class="btn" data-run="plant">🌱 Zasadit teď</button></div>
         <h4>Nákup semínek</h4>
         ${cb("buyOn", "Kupovat semínka (jen jednorázové rostliny)")}
+        ${cb("buyBest", "Kupovat jen nejvýdělečnější")}
+        ${num("buyBestCount", "Kolik nejvýdělečnějších druhů", 1)}
         ${num("buyTarget", "Držet v batohu (ks od druhu)", 1)}
         ${num("buyCoinReserve", "Nechat si mincí", 0)}
         <h4>Nekupovat <span class="muted" style="text-transform:none;letter-spacing:0">(klikni)</span></h4>

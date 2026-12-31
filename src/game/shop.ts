@@ -33,6 +33,19 @@ export interface BuyOptions {
   disabled: readonly string[];
   /** priorita (pořadí sázení) */
   order: readonly string[];
+  /** kupovat jen nejvýnosnější druhy (místo `order`) */
+  best?: BestOptions;
+}
+
+export interface BestOptions {
+  /** kolik druhů */
+  count: number;
+  /** zisk za hodinu; null = neznámá doba růstu */
+  rate: (species: string) => number | null;
+  /** koupit na zkoušku, aby se naučila doba růstu? */
+  trial: (species: string) => boolean;
+  /** kolik kusů mít v batohu pro zkoušku (rezerva semínek + 1) */
+  trialTarget: number;
 }
 
 export type ShopViewMode = "list" | "grid";
@@ -66,10 +79,25 @@ export function planSeedPurchases(offers: readonly SeedOffer[], o: BuyOptions): 
     .filter((x) => x.info?.harvest === "Single" && x.info.seedPrice != null)
     .sort((a, b) => rank(a.species) - rank(b.species) || a.i - b.i);
   let budget = o.coins - o.coinReserve;
+  let wanted = candidates.map((x) => ({ ...x, target: o.target }));
+  const { best } = o;
+  if (best) {
+    const affordable = wanted.filter((x) => x.info!.seedPrice! <= budget);
+    // druh s plným cílem v batohu své místo drží, jinak by ho nahradil horší
+    const top = affordable
+      .map((x) => ({ ...x, rate: best.rate(x.species) ?? 0 }))
+      .filter((x) => x.rate > 0)
+      .sort((a, b) => b.rate - a.rate)
+      .slice(0, best.count);
+    const trials = affordable
+      .filter((x) => best.trial(x.species))
+      .map((x) => ({ ...x, target: Math.min(o.target, best.trialTarget) }));
+    wanted = [...top, ...trials];
+  }
   const plan: SeedPurchase[] = [];
-  for (const x of candidates) {
+  for (const x of wanted) {
     const price = x.info!.seedPrice!;
-    const quantity = Math.min(x.remaining, o.target - (o.bag[x.species] ?? 0), Math.floor(budget / price));
+    const quantity = Math.min(x.remaining, x.target - (o.bag[x.species] ?? 0), Math.floor(budget / price));
     if (quantity <= 0) continue;
     plan.push({ species: x.species, quantity, cost: quantity * price });
     budget -= quantity * price;

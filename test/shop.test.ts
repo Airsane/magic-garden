@@ -44,6 +44,33 @@ describe("planSeedPurchases", () => {
   });
 });
 
+describe("planSeedPurchases – only the best", () => {
+  const offers = ["Carrot", "Aloe", "Beet", "Rose"].map((species) => ({ species, remaining: 5 }));
+  const rates: Record<string, number | null> = { Carrot: 10, Aloe: 50, Beet: 30, Rose: null };
+  const best = { count: 2, rate: (sp: string) => rates[sp] ?? null, trial: () => false, trialTarget: 1 };
+  const run = (o: object, b: object = {}) =>
+    planSeedPurchases(offers, { ...opts, target: 5, ...o, best: { ...best, ...b } }).map((p) => [p.species, p.quantity]);
+  it("buys the top species, most profitable first, ignoring manual order", () => {
+    expect(run({ order: ["Carrot", "Beet"] })).toEqual([["Aloe", 5], ["Beet", 5]]);
+  });
+  it("a full species keeps its place instead of a worse one", () => {
+    expect(run({ bag: { Aloe: 5, Beet: 5 } })).toEqual([]);
+  });
+  it("skips species the player cannot afford or excluded", () => {
+    expect(run({ coins: 100 })).toEqual([["Carrot", 5]]);
+    expect(run({ disabled: ["Aloe"] })).toEqual([["Beet", 5], ["Carrot", 5]]);
+  });
+  it("never buys losing species", () => {
+    expect(run({}, { rate: () => -1 })).toEqual([]);
+  });
+  it("buys a trial piece after the best ones", () => {
+    const trial = { trial: (sp: string) => sp === "Rose" };
+    expect(run({}, trial)).toEqual([["Aloe", 5], ["Beet", 5], ["Rose", 1]]);
+    expect(run({ bag: { Aloe: 5, Beet: 5, Rose: 1 } }, trial)).toEqual([]);
+    expect(run({ bag: { Aloe: 5, Beet: 5, Rose: 1 } }, { ...trial, trialTarget: 3 })).toEqual([["Rose", 2]]);
+  });
+});
+
 describe("confirmPurchases", () => {
   const plan = [{ species: "Carrot", quantity: 5, cost: 50 }, { species: "Aloe", quantity: 2, cost: 270 }];
   it("counts what actually arrived, capped by the plan", () => {

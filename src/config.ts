@@ -1,7 +1,7 @@
 // Uživatelské nastavení – ukládá se do localStorage stránky.
 
 export type Tab = "overview" | "garden" | "harvest" | "plant" | "pets" | "calc" | "log";
-export type PlantMode = "priority" | "rotate";
+export type PlantMode = "priority" | "rotate" | "profit";
 
 export interface PanelState {
   x: number | null;
@@ -30,6 +30,8 @@ export interface Settings {
   plantOrder: string[];
   /** druhy, které se nesází */
   plantDisabled: string[];
+  /** nesázet rostliny na víc sklizní (stromy, keře…) */
+  plantSkipMulti: boolean;
   /** kolik semínek od druhu nechat v batohu */
   seedReserve: number;
   // nákup semínek (jen jednorázové rostliny)
@@ -40,6 +42,10 @@ export interface Settings {
   buyCoinReserve: number;
   /** druhy, které se nekupují */
   buyDisabled: string[];
+  /** kupovat jen nejvýnosnější druhy z obchodu */
+  buyBest: boolean;
+  /** kolik nejvýnosnějších druhů kupovat */
+  buyBestCount: number;
   // krmení mazlíčků
   feedOn: boolean;
   /** krmit, když je sytost pod X % */
@@ -85,11 +91,14 @@ export const DEFAULTS: Settings = {
   plantMode: "priority",
   plantOrder: [],
   plantDisabled: [],
+  plantSkipMulti: false,
   seedReserve: 0,
   buyOn: false,
   buyTarget: 10,
   buyCoinReserve: 0,
   buyDisabled: [],
+  buyBest: true,
+  buyBestCount: 3,
   feedOn: false,
   feedBelow: 40,
   feedTarget: 90,
@@ -140,6 +149,7 @@ export function clampField(k: FieldKey, v: number): number {
     case "feedBelow": return Math.min(99, Math.max(1, v || 40));
     case "feedTarget": return Math.min(100, Math.max(S.feedBelow + 1, v || 90));
     case "buyTarget": return Number.isFinite(v) ? Math.max(1, Math.floor(v)) : 10;
+    case "buyBestCount": return Number.isFinite(v) ? Math.max(1, Math.floor(v)) : DEFAULTS.buyBestCount;
     case "buyCoinReserve": return Math.max(0, v || 0);
     default: return v;
   }

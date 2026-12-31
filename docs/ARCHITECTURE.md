@@ -120,6 +120,13 @@ cenu 0. Vzorec je zjištěný z Aries Mod, kód je vlastní.
   Záložka Kalkulačka (`ui/tabs/calc.ts`) drží svůj stav v `ui/calc/state.ts`
   a formulář váže přes `data-c` (ne `data-k`, to je nastavení).
 
+## Sázení a nákup podle zisku
+
+`game/planting.ts` počítá zisk políčka za hodinu (velikost 75, bez mutací). U jednorázových
+rostlin odečítá semínko, u rostlin na víc sklizní počítá jen dorůstání. Jednorázový druh
+s neznámou dobou růstu se nejdřív zasadí (a koupí) v jednom kuse, aby se doba naučila.
+Používá to `farm/plant.ts` (`plantMode: "profit"`) a `farm/buy.ts` (`buyBest`).
+
 ## Pravidla mezi moduly
 
 - **Logika nezávisí na UI.** `farm/`, `game/`, `net/` UI neimportují; když chtějí

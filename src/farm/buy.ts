@@ -2,6 +2,7 @@
 
 import { S } from "../config";
 import { plantInfo } from "../data/catalog";
+import { needsTrial, profitRate } from "../game/planting";
 import { readGame, type GameSnapshot } from "../game/reader";
 import { confirmPurchases, planSeedPurchases } from "../game/shop";
 import { addLog } from "../log";
@@ -9,16 +10,25 @@ import { cmdBuySeed } from "../net/commands";
 import { renderLive, state } from "../state";
 import { session } from "../stats";
 import { sleep } from "../util/misc";
+import { profitContext, skippedAsMulti } from "./plant";
 
 /** Koupí semínka podle plánu. Vrací počet kusů, které opravdu přibyly do batohu. */
 export async function doBuy(game: GameSnapshot, force: boolean): Promise<number> {
   if (!force && (!S.buyOn || Date.now() < state.backoffBuy)) return 0;
+  const ctx = profitContext(game);
   const plan = planSeedPurchases(game.seedOffers, {
     coins: game.coins, coinReserve: S.buyCoinReserve, bag: game.seeds,
     target: S.buyTarget, disabled: S.buyDisabled, order: S.plantOrder,
+    best: S.buyBest ? {
+      count: S.buyBestCount,
+      rate: (sp) => profitRate(sp, ctx),
+      // co se nesmí sázet, to by se nikdy nenaučilo
+      trial: (sp) => needsTrial(sp, ctx) && !S.plantDisabled.includes(sp) && !skippedAsMulti(sp),
+      trialTarget: S.seedReserve + 1,
+    } : undefined,
   });
   if (!plan.length) {
-    if (force) addLog("Nic ke koupi – obchod nemá povolená semínka nebo chybí mince", "warn");
+    if (force) addLog("Nic ke koupi – obchod nemá vhodná semínka, v batohu jich je dost nebo chybí mince", "warn");
     return 0;
   }
 
