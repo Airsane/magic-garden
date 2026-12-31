@@ -40,3 +40,11 @@ s neznámou dobou vynechává, takže by se nikdy nenaučily.
 ## Mimo rozsah
 
 Kácení rostlin, které už rostou; šance na mutace; nákup keřů a stromů.
+
+## Doplněk: sázení do řádků
+
+Zadání: „ať farma vypadá hezky, řádky stejných plodin“. `plantRows` (výchozí zapnuto) platí
+ve všech režimech. Řádek = souvislá vodorovná řada políček (ulička ho dělí). Načatý řádek
+se doplní druhem, který v něm roste, i když je jiný výnosnější; prázdný řádek dostane druh
+podle režimu (střídání střídá po řádcích). Zkušební kusy jdou na konec zahrady. Když nejde
+zjistit poloha políček, sází se podle čísla. Rostoucí rostliny se nepřesazují.

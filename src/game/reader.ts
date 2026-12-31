@@ -6,6 +6,7 @@ import { clampPlayers } from "./pricing";
 import { seedOffers, type SeedOffer } from "./shop";
 import type { Tiles } from "./garden";
 import type { Journal } from "./journal";
+import type { Positions } from "./layout";
 
 /** Plodina v batohu. */
 export interface CropItem {
@@ -28,6 +29,8 @@ export interface GameSnapshot {
   seeds: Record<string, number>;
   /** indexy políček hlíny, která patří hráči (null = mapa ještě není načtená) */
   owned: number[] | null;
+  /** kde políčka hráče leží na mapě (null = nejde zjistit) */
+  positions: Positions | null;
   pets: Pet[] | null;
   /** hráčů v místnosti 1–6 (bonus za přátele) */
   players: number;
@@ -45,25 +48,33 @@ interface MyData {
 }
 interface RawSeed { species?: string; quantity?: number }
 interface DirtTile { userSlotIdx?: number; dirtTileIdx?: number }
-interface GameMap { globalTileIdxToDirtTile?: Record<string, DirtTile | null> }
+interface GameMap { cols?: number; globalTileIdxToDirtTile?: Record<string, DirtTile | null> }
 interface Inventory { favoritedItemIds?: unknown[] }
 
-let ownedTileCache: { key: string | null; tiles: number[] | null } = { key: null, tiles: null };
+interface OwnedDirt { owned: number[] | null; positions: Positions | null }
 
-/** Která políčka hlíny patří hráči (podle mapy a jeho slotu ve hře). */
-function ownedDirtTiles(map: GameMap | undefined, slotIdx: number): number[] | null {
-  const key = slotIdx + ":" + (map ? Object.keys(map.globalTileIdxToDirtTile || {}).length : 0);
-  if (ownedTileCache.key === key) return ownedTileCache.tiles;
-  let tiles: number[] | null = null;
+let ownedTileCache: { key: string | null; dirt: OwnedDirt } = { key: null, dirt: { owned: null, positions: null } };
+
+/** Která políčka hlíny patří hráči (podle mapy a jeho slotu ve hře) a kde na mapě leží. */
+export function ownedDirtTiles(map: GameMap | undefined, slotIdx: number): OwnedDirt {
+  const key = slotIdx + ":" + (map ? Object.keys(map.globalTileIdxToDirtTile || {}).length + ":" + map.cols : 0);
+  if (ownedTileCache.key === key) return ownedTileCache.dirt;
+  const dirt: OwnedDirt = { owned: null, positions: null };
   if (map && Number.isInteger(slotIdx) && slotIdx >= 0) {
+    const cols = Number(map.cols);
+    const positions = new Map<number, { x: number; y: number }>();
     const set: number[] = [];
-    for (const meta of Object.values(map.globalTileIdxToDirtTile || {})) {
-      if (meta?.userSlotIdx === slotIdx && Number.isInteger(meta.dirtTileIdx)) set.push(meta.dirtTileIdx!);
+    for (const [global, meta] of Object.entries(map.globalTileIdxToDirtTile || {})) {
+      if (meta?.userSlotIdx !== slotIdx || !Number.isInteger(meta.dirtTileIdx)) continue;
+      set.push(meta.dirtTileIdx!);
+      // globální index = x + y × šířka mapy
+      if (cols > 0) positions.set(meta.dirtTileIdx!, { x: Number(global) % cols, y: Math.floor(Number(global) / cols) });
     }
-    if (set.length) tiles = set.sort((a, b) => a - b);
+    if (set.length) dirt.owned = set.sort((a, b) => a - b);
+    if (positions.size) dirt.positions = positions;
   }
-  ownedTileCache = { key, tiles };
-  return tiles;
+  ownedTileCache = { key, dirt };
+  return dirt;
 }
 
 export async function readGame(): Promise<GameSnapshot> {
@@ -94,7 +105,7 @@ export async function readGame(): Promise<GameSnapshot> {
     cropItems: Array.isArray(crops) ? crops : [],
     favorites: new Set(Array.isArray(inv?.favoritedItemIds) ? inv.favoritedItemIds.map(String) : []),
     seeds: seedMap,
-    owned: ownedDirtTiles(map, Number(slotIdx)),
+    ...ownedDirtTiles(map, Number(slotIdx)),
     pets: readPets(Array.isArray(petsA) ? petsA : petsB),
     players: clampPlayers(players),
     seedOffers: seedOffers(roomState, mySlot),

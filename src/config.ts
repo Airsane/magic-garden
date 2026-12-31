@@ -32,6 +32,8 @@ export interface Settings {
   plantDisabled: string[];
   /** nesázet rostliny na víc sklizní (stromy, keře…) */
   plantSkipMulti: boolean;
+  /** v jednom řádku zahrady držet jeden druh */
+  plantRows: boolean;
   /** kolik semínek od druhu nechat v batohu */
   seedReserve: number;
   // nákup semínek (jen jednorázové rostliny)
@@ -92,6 +94,7 @@ export const DEFAULTS: Settings = {
   plantOrder: [],
   plantDisabled: [],
   plantSkipMulti: false,
+  plantRows: true,
   seedReserve: 0,
   buyOn: false,
   buyTarget: 10,

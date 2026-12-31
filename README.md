@@ -135,6 +135,7 @@ src/
     value.ts             hodnota pole a batohu
     growtimes.ts         doby růstu naučené ze zahrady
     profit.ts            zisk z pěstování, žebříček plodin
+    layout.ts            sázení do řádků: jeden řádek = jeden druh
     planting.ts          sázení podle zisku: zisk políčka za hodinu, plán
     shop.ts              obchod se semínky: sklad, plán nákupu, ověření, příkaz
     journal.ts           deník: chybějící varianty plodů

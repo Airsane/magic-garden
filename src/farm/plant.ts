@@ -4,7 +4,8 @@ import { S, save } from "../config";
 import { plantInfo } from "../data/catalog";
 import { allSlots, emptyTiles } from "../game/garden";
 import { defaultTimes } from "../game/growtimes";
-import { planByProfit, type ProfitContext } from "../game/planting";
+import { gardenRows, planRows, type Positions } from "../game/layout";
+import { needsTrial, orderByProfit, planByProfit, type ProfitContext } from "../game/planting";
 import { readGame, type GameSnapshot } from "../game/reader";
 import { addLog } from "../log";
 import { cmdPlant } from "../net/commands";
@@ -34,25 +35,52 @@ export function plantCandidates(seeds: Record<string, number>): string[] {
   return S.plantOrder.filter((sp) => !S.plantDisabled.includes(sp) && !skippedAsMulti(sp) && (seeds[sp] || 0) > S.seedReserve);
 }
 
+type Plan = { tile: number; sp: string }[];
+
+/** Další druh v režimu střídání. */
+const nextRotated = (cands: readonly string[]): string => cands[rotateIdx++ % cands.length]!;
+
+/** Plán po řádcích zahrady: jeden řádek = jeden druh. */
+function planInRows(game: GameSnapshot, free: number[], positions: Positions): Plan {
+  const ctx = profitContext(game);
+  const byProfit = S.plantMode === "profit";
+  const cands = plantCandidates(game.seeds);
+  const order = byProfit ? orderByProfit(cands, ctx) : cands;
+  return planRows({
+    rows: gardenRows(game.owned || [], positions),
+    free,
+    speciesAt: (t) => { const o = game.tiles?.[t]; return o?.objectType === "plant" ? o.species || null : null; },
+    left: new Map(order.map((sp) => [sp, game.seeds[sp]! - S.seedReserve])),
+    trials: byProfit ? order.filter((sp) => needsTrial(sp, ctx)) : [],
+    pick: (left) => {
+      const have = order.filter((sp) => left.get(sp)! > 0);
+      return !have.length ? null : S.plantMode === "rotate" ? nextRotated(have) : have[0]!;
+    },
+  });
+}
+
+/** Plán podle čísla políčka (vypnuté řádky nebo neznámá mapa). */
+function planByIndex(game: GameSnapshot, free: number[]): Plan {
+  const stock = { ...game.seeds };
+  if (S.plantMode === "profit") return planByProfit(free, stock, S.seedReserve, plantCandidates(stock), profitContext(game));
+  const plan: Plan = [];
+  for (const tile of free.slice(0, S.maxPerCycle)) {
+    const cands = plantCandidates(stock);
+    if (!cands.length) break;
+    const sp = S.plantMode === "rotate" ? nextRotated(cands) : cands[0]!;
+    stock[sp]!--;
+    plan.push({ tile, sp });
+  }
+  return plan;
+}
+
 /** Zasadí semínka do volných políček. Vrací počet skutečně zasazených. */
 export async function doPlant(game: GameSnapshot, force: boolean): Promise<number> {
   if (!force && (!S.plantOn || Date.now() < state.backoffPlant)) return 0;
   if (!game.owned) { if (force) addLog("Nevím, která políčka jsou tvoje – mapa se ještě nenačetla", "warn"); return 0; }
-  const free = emptyTiles(game).slice(0, S.maxPerCycle);
+  const free = emptyTiles(game);
   if (!free.length) return 0;
-
-  // Plán: které semínko na které políčko (s ohledem na zásobu a rezervu).
-  const stock = { ...game.seeds };
-  const plan: { tile: number; sp: string }[] = S.plantMode === "profit"
-    ? planByProfit(free, stock, S.seedReserve, plantCandidates(stock), profitContext(game))
-    : [];
-  if (S.plantMode !== "profit") for (const tile of free) {
-    const cands = plantCandidates(stock).filter((sp) => stock[sp]! > S.seedReserve);
-    if (!cands.length) break;
-    const sp = S.plantMode === "rotate" ? cands[rotateIdx++ % cands.length]! : cands[0]!;
-    stock[sp]!--;
-    plan.push({ tile, sp });
-  }
+  const plan = (S.plantRows && game.positions ? planInRows(game, free, game.positions) : planByIndex(game, free)).slice(0, S.maxPerCycle);
   if (!plan.length) {
     if (force) addLog("Nemám co sázet – žádná povolená semínka", "warn");
     return 0;

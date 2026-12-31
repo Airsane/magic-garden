@@ -93,6 +93,8 @@ export const plantTab: TabView = {
           <option value="rotate">Střídat druhy</option>
           <option value="profit">Podle zisku</option></select></label>
         ${cb("plantSkipMulti", "Nesázet rostliny na víc sklizní (stromy, keře…)")}
+        ${cb("plantRows", "Sázet do řádků (jeden řádek = jeden druh)")}
+        <div class="muted" style="font-size:10.5px">Načatý řádek se doplní stejným druhem, i když je jiný výš v pořadí.</div>
         ${num("seedReserve", "Nechat v batohu (ks)", 0)}
         <h4>Semínka · pořadí sázení</h4>
         <div data-seeds></div>

@@ -127,6 +127,13 @@ rostlin odečítá semínko, u rostlin na víc sklizní počítá jen dorůstán
 s neznámou dobou růstu se nejdřív zasadí (a koupí) v jednom kuse, aby se doba naučila.
 Používá to `farm/plant.ts` (`plantMode: "profit"`) a `farm/buy.ts` (`buyBest`).
 
+## Sázení do řádků
+
+`game/layout.ts` drží v každém řádku zahrady jeden druh (`plantRows`). Řádek je souvislá
+vodorovná řada políček; polohu dává `mapAtom`: globální index = `x + y × cols`. Načatý
+řádek se doplní druhem, který v něm roste, prázdný dostane druh podle režimu sázení.
+Bez `cols` se sází podle čísla políčka.
+
 ## Pravidla mezi moduly
 
 - **Logika nezávisí na UI.** `farm/`, `game/`, `net/` UI neimportují; když chtějí
