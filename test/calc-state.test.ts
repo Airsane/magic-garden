@@ -17,9 +17,9 @@ describe("toProfitInput", () => {
   });
   it("clamps and converts inputs", () => {
     const r = toProfitInput(s({ size: 30, players: 9, plants: 0, harvests: NaN, growMin: -5 }), 1);
-    expect(r).toMatchObject({ size: 50, players: 6, plants: 1, harvests: 1, growSeconds: null });
+    expect(r).toMatchObject({ size: 50, players: 6, plants: 1, harvests: 1, growSeconds: 4 });
   });
   it("falls back to catalog times", () => {
-    expect(toProfitInput(s({ species: "Apple" }), 1).growSeconds).toBe(79200);
+    expect(toProfitInput(s({ species: "Apple" }), 1).growSeconds).toBe(81000);
   });
 });

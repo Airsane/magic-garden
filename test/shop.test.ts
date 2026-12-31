@@ -9,13 +9,22 @@ describe("seedOffers", () => {
   const inv = [{ species: "Carrot", initialStock: 10 }, { species: "Aloe", initialStock: 2 }, { initialStock: 5 }, { species: "Corn" }];
   it("subtracts purchases of the current restock", () => {
     expect(seedOffers(shopState("r2", inv), slot({ restockId: "r2", purchases: { Carrot: 4 } })))
-      .toEqual([{ species: "Carrot", remaining: 6 }, { species: "Aloe", remaining: 2 }]);
+      .toEqual([{ species: "Carrot", remaining: 6, shop: "seed" }, { species: "Aloe", remaining: 2, shop: "seed" }]);
   });
   it("ignores purchases from an older restock", () => {
-    expect(seedOffers(shopState("r2", inv), slot({ restockId: "r1", purchases: { Carrot: 4 } }))[0]).toEqual({ species: "Carrot", remaining: 10 });
+    expect(seedOffers(shopState("r2", inv), slot({ restockId: "r1", purchases: { Carrot: 4 } }))[0]).toEqual({ species: "Carrot", remaining: 10, shop: "seed" });
   });
   it("counts a legacy entry without restockId and drops sold-out items", () => {
-    expect(seedOffers(shopState("r2", inv), slot({ purchases: { Carrot: 3, Aloe: 9 } }))).toEqual([{ species: "Carrot", remaining: 7 }]);
+    expect(seedOffers(shopState("r2", inv), slot({ purchases: { Carrot: 3, Aloe: 9 } }))).toEqual([{ species: "Carrot", remaining: 7, shop: "seed" }]);
+  });
+  it("reads open weather shops, each with its own purchases, and skips non-seeds", () => {
+    const state = { child: { data: { shops: {
+      snow: { restockId: "s1", inventory: [{ species: "Leek", initialStock: 4 }, { itemType: "Tool", toolId: "SnowWardShard", initialStock: 1 }] },
+      dawn: { restockId: null, inventory: [{ species: "Ube", initialStock: 3 }] },
+      egg: { restockId: "e1", inventory: [{ eggId: "CommonEgg", initialStock: 3 }] },
+    } } } };
+    expect(seedOffers(state, { data: { shopPurchases: { snow: { restockId: "s1", purchases: { Leek: 1 } }, seed: { restockId: "s1", purchases: { Leek: 3 } } } } }))
+      .toEqual([{ species: "Leek", remaining: 3, shop: "snow" }]);
   });
   it("returns nothing for a closed or missing shop", () => {
     expect(seedOffers(shopState(null, inv), null)).toEqual([]);
@@ -90,10 +99,12 @@ describe("purchase command", () => {
     expect(readViewMode(storage({ "shop:room1:seed:viewMode": '"grid"' }))).toBe("grid");
     expect(readViewMode(storage({ "shop:room1:egg:viewMode": '"grid"' }))).toBe("list");
     expect(readViewMode(storage({ "shop:room1:seed:viewMode": "nonsense" }))).toBe("list");
+    expect(readViewMode(storage({ "shop:room1:snow:viewMode": '"grid"' }), "snow")).toBe("grid");
     expect(readViewMode(null)).toBe("list");
   });
   it("builds PurchaseShopItem", () => {
     expect(purchaseCommand("Carrot", 1, "list")).toEqual({ type: "PurchaseShopItem", shop: "seed", viewMode: "list", item: { itemType: "Seed", species: "Carrot" } });
     expect(purchaseCommand("Carrot", 3, "grid")).toMatchObject({ viewMode: "grid", quantity: 3 });
+    expect(purchaseCommand("Leek", 1, "list", "snow")).toEqual({ type: "PurchaseShopItem", shop: "snow", viewMode: "list", item: { itemType: "Seed", species: "Leek" } });
   });
 });

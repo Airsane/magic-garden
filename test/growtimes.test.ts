@@ -21,11 +21,10 @@ describe("grow times", () => {
     observeGrowTimes({ 0: { objectType: "plant", species: "Carrot", slots: [{ species: "Carrot", endTime: 1_793_892_259_000 }] } });
     expect(observedSeconds("Carrot")).toBeNull();
   });
-  it("builds defaults from catalog and observations", () => {
-    expect(defaultTimes("Carrot")).toEqual({ grow: null, regrow: null });
+  it("prefers the catalog over observations", () => {
     observeGrowTimes({ 0: plant("Carrot", 0, 60_000), 1: plant("Apple", 0, 3_600_000) });
-    expect(defaultTimes("Carrot")).toEqual({ grow: 60, regrow: null });
-    expect(defaultTimes("Apple")).toEqual({ grow: 79200, regrow: 3600 });
+    expect(defaultTimes("Carrot")).toEqual({ grow: 4, regrow: null });
+    expect(defaultTimes("Apple")).toEqual({ grow: 81000, regrow: 1800 });
     expect(defaultTimes("Nope")).toEqual({ grow: null, regrow: null });
   });
 });

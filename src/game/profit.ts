@@ -66,6 +66,7 @@ export function rankPlants(
 ): RankRow[] {
   const rows: RankRow[] = [];
   for (const p of allPlants()) {
+    if (p.seedPrice == null) continue;
     const t = timesOf(p.species);
     const r = profitEstimate({ ...opts, species: p.species, plants: 1, growSeconds: t.grow, regrowSeconds: t.regrow });
     if (r.profitPerHour != null) rows.push({ species: p.species, name: p.name, profit: r.profit, profitPerHour: r.profitPerHour });

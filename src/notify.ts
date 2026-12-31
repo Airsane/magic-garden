@@ -5,6 +5,7 @@ import { W } from "./env";
 import { allSlots, isRipe } from "./game/garden";
 import type { GameSnapshot } from "./game/reader";
 import { addLog } from "./log";
+import { realHidden } from "./net/visibility";
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -57,7 +58,7 @@ export function checkMutations(game: GameSnapshot): void {
     toast(text);
     if (S.notifySound) beep();
     try {
-      if (W.Notification?.permission === "granted" && document.hidden) new W.Notification("Magic Garden", { body: text });
+      if (W.Notification?.permission === "granted" && realHidden()) new W.Notification("Magic Garden", { body: text });
     } catch {}
   }
 }

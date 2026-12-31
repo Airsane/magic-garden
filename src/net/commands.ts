@@ -1,6 +1,6 @@
 // Herní příkazy, které skript posílá. Všechny vrací false, když není spojení.
 
-import { purchaseCommand, readViewMode } from "../game/shop";
+import { purchaseCommand, readViewMode, type SeedShop } from "../game/shop";
 import { uuid } from "../util/misc";
 import { sendCommand } from "./socket";
 
@@ -21,11 +21,11 @@ export const cmdLogItem = (tile: number, slotsIndex: number) =>
 
 export const cmdSellAll = () => sendCommand({ type: "SellAllCrops" });
 
-/** Koupí semínka v obchodě místnosti (viewMode podle nastavení obchodu ve hře). */
-export function cmdBuySeed(species: string, quantity: number): boolean {
+/** Koupí semínka v daném obchodě místnosti (viewMode podle nastavení obchodu ve hře). */
+export function cmdBuySeed(species: string, quantity: number, shop: SeedShop = "seed"): boolean {
   let storage: Storage | null = null;
   try { storage = localStorage; } catch {}
-  return sendCommand(purchaseCommand(species, quantity, readViewMode(storage)));
+  return sendCommand(purchaseCommand(species, quantity, readViewMode(storage, shop), shop));
 }
 
 export const cmdFeed = (petItemId: string, cropItemId: string) =>

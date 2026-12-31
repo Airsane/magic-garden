@@ -133,13 +133,14 @@ src/
     pets.ts              převod dat mazlíčků ze hry
     pricing.ts           cena plodu (velikost, mutace, bonus za hráče)
     value.ts             hodnota pole a batohu
-    growtimes.ts         doby růstu naučené ze zahrady
+    growtimes.ts         doby růstu (katalog, záložně naučené ze zahrady)
     profit.ts            zisk z pěstování, žebříček plodin
     petfood.ts           zásoba jídla: kolik kusů nechat mazlíčkům
     rebuild.ts           předělání farmy: co vykopat, aby řádky měly jeden druh
     layout.ts            sázení do řádků: jeden řádek = jeden druh
-    planting.ts          sázení podle zisku: zisk políčka za hodinu, plán
-    shop.ts              obchod se semínky: sklad, plán nákupu, ověření, příkaz
+    planting.ts          sázení podle zisku: zisk políčka za hodinu, plán, návratnost stromů
+    weather.ts           počasí a mutace: vyplatí se počkat se sklizní?
+    shop.ts              obchody se semínky (i podle počasí): sklad, plán nákupu, ověření, příkaz
     journal.ts           deník: chybějící varianty plodů
   farm/
     loop.ts              hlavní kolo (sbírka → sklizeň → krmení → prodej → nákup → sázení), časovač
@@ -148,6 +149,7 @@ src/
     petfood.ts           jídlo pro mazlíčky při sklizni, sázení, nákupu a kopání
     rebuild.ts           předělání farmy lopatou (jen ručně, po potvrzení)
     feed.ts              krmení
+    weather.ts           které zralé plody čekají na mutaci
     buy.ts               nákup semínek jednorázových rostlin
     journal.ts           zápis plodů do sbírky
   ui/

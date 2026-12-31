@@ -1,8 +1,7 @@
-// Doby růstu plodin naučené ze zahrady.
+// Doby růstu plodin.
 //
-// Katalog zná jen dobu dozrání víckrát sklízených rostlin (secondsToMature),
-// dobu dozrání jednotlivých plodů ne. Tu proto zjistíme z `endTime − startTime`
-// plodů na poli a uložíme do localStorage (poslední pozorování vyhrává).
+// Platí doby z katalogu. Naučené z `endTime − startTime` plodů na poli jsou jen záloha
+// pro druh, u kterého je katalog nezná (poslední pozorování vyhrává, localStorage).
 
 import { plantInfo } from "../data/catalog";
 import { readLS, writeLS } from "../config";
@@ -31,9 +30,7 @@ export function defaultTimes(species: string): { grow: number | null; regrow: nu
   const p = plantInfo(species);
   if (!p) return { grow: null, regrow: null };
   const seen = observedSeconds(p.species);
-  return p.harvest === "Multiple"
-    ? { grow: p.secondsToMature ?? seen, regrow: seen }
-    : { grow: seen, regrow: null };
+  return { grow: p.growSeconds ?? seen, regrow: p.harvest === "Multiple" ? p.regrowSeconds ?? seen : null };
 }
 
 export function resetGrowTimes(): void {

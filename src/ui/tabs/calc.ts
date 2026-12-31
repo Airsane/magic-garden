@@ -5,7 +5,9 @@
 
 import { allPlants, plantInfo } from "../../data/catalog";
 import { defaultTimes, resetGrowTimes } from "../../game/growtimes";
+import { investments } from "../../game/planting";
 import { profitEstimate, rankPlants } from "../../game/profit";
+import { profitContext } from "../../farm/plant";
 import { renderLive, state } from "../../state";
 import { dur, esc, fmt, fmtShort } from "../../util/format";
 import { calc, toProfitInput, type CalcState } from "../calc/state";
@@ -71,6 +73,19 @@ function bindForm(box: HTMLElement): void {
   box.querySelector("[data-calc-reset]")?.addEventListener("click", () => { resetGrowTimes(); redraw(); });
 }
 
+/** Stromy a keře, na které má hráč mince: cena, návratnost a zisk políčka. */
+function investHTML(): string {
+  const game = state.game;
+  const list = investments(game.coins, profitContext(game)).slice(0, 5);
+  const inShop = new Set(game.seedOffers.map((o) => o.species));
+  return `
+      <h4>Do čeho investovat · stromy a keře</h4>
+      ${list.length
+        ? list.map((x) => row(`${esc(x.name)}${inShop.has(x.species) ? " 🛒" : ""}`, `${fmtShort(x.price)} · zpět za ${dur(x.paybackHours * 3_600_000)} · ${fmtShort(x.rate)} / h`)).join("")
+        : `<div class="muted">Na žádný strom ani keř zatím nemáš mince</div>`}
+      <div class="muted" style="font-size:10.5px">Zisk jednoho políčka po dozrání, bez mutací, kdybys druhem osázel celou zahradu. 🛒 = teď v obchodě. Skript je sám nekupuje.</div>`;
+}
+
 function liveHTML(): string {
   const input = toProfitInput(calc, state.game.players);
   const r = profitEstimate(input);
@@ -96,8 +111,9 @@ function liveHTML(): string {
       <h4>Žebříček · zisk za hodinu</h4>
       ${ranking.length
         ? ranking.map((x) => row(esc(x.name), fmtShort(x.profitPerHour) + " / h")).join("")
-        : `<div class="muted">Zatím neznám žádné doby růstu – zasaď něco a chvíli počkej.</div>`}
-      <div class="muted" style="font-size:10.5px">Doby růstu se učí z tvé zahrady. Druhy, které jsi ještě nesázel, v žebříčku chybí.</div>`;
+        : `<div class="muted">Neznám žádné doby růstu.</div>`}
+      <div class="muted" style="font-size:10.5px">Jedna rostlina, sklizená hned po dozrání. Jen semínka, která se dají koupit.</div>
+      ${investHTML()}`;
 }
 
 export const calcTab: TabView = {

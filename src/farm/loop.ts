@@ -45,9 +45,14 @@ export async function cycle({ force = false, harvest = true, plant = true, feed 
       if (h) game = await readGame();
       f = await doFeed(game, force, petId);
     }
-    if (h && S.sellAfter) {
+    // plný batoh zastaví sklizeň, takže se musí prodat i bez nově sklizených plodů
+    const bagStuck = harvest && (force || S.harvestOn) && state.backoffHarvest > Date.now() && !!game.cropInv;
+    if ((h || bagStuck) && S.sellAfter) {
       await sleep(S.gapMs);
-      if (cmdSellAll()) { session.sells++; addLog("💰 Prodáno vše", "ok"); }
+      if (cmdSellAll()) {
+        if (bagStuck) state.backoffHarvest = 0;
+        session.sells++; addLog("💰 Prodáno vše", "ok");
+      }
     }
     // nákup před sázením, ať se koupená semínka zasadí hned
     if (buy) {

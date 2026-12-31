@@ -17,10 +17,16 @@ import { foodToPlant } from "./petfood";
 let rotateIdx = 0;
 
 /** Podklady pro výpočet zisku z aktuálního stavu hry. */
-export const profitContext = (game: Pick<GameSnapshot, "tiles" | "players">): ProfitContext => ({
+export const profitContext = (game: Pick<GameSnapshot, "tiles" | "players" | "owned">): ProfitContext => ({
   players: game.players,
   growing: new Set(allSlots(game.tiles).map((c) => c.species)),
   timesOf: defaultTimes,
+  // každé kolo stojí navíc ověření (0,8 s) a v průměru půl intervalu čekání
+  pace: {
+    tiles: game.owned?.length ?? 0,
+    actionSec: S.gapMs / 1000 + (S.intervalSec / 2 + 0.8) / S.maxPerCycle,
+    waitSec: S.intervalSec / 2,
+  },
 });
 
 /** Zakazuje druh přepínač "nesázet rostliny na víc sklizní"? (neznámý druh pro jistotu taky) */

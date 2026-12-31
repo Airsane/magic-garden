@@ -10,12 +10,15 @@ import { countHarvest, saveAll, session } from "../stats";
 import { countBy, sleep } from "../util/misc";
 import { isHeldForJournal } from "./journal";
 import { cropsKeptForPets } from "./petfood";
+import { cropsWaitingForWeather } from "./weather";
 
 /** Sklidí zralé plody. Vrací počet skutečně sklizených (ověřeno novým čtením hry). */
 export async function doHarvest(game: GameSnapshot, force: boolean): Promise<number> {
   if (!force && (!S.harvestOn || Date.now() < state.backoffHarvest)) return 0;
   const now = Date.now();
   const kept = cropsKeptForPets(game);
+  // ruční sklizeň na mutace nečeká
+  if (!force) for (const key of cropsWaitingForWeather(game)) kept.add(key);
   const crops = allSlots(game.tiles).filter((c) => isRipe(c, now) && harvestable(c) && !isHeldForJournal(c) && !kept.has(cropKey(c))).slice(0, S.maxPerCycle);
   if (!crops.length) return 0;
 

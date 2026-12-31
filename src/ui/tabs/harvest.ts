@@ -1,12 +1,13 @@
 // Záložka "Sklizeň": filtry, upozornění a obecné chování.
 
 import { S } from "../../config";
+import { cropsWaitingForWeather } from "../../farm/weather";
 import type { GardenSummary } from "../../game/garden";
 import { state } from "../../state";
 import { drawToggleChips } from "../chips";
 import type { TabView } from "../tab";
 import { allTime, session } from "../../stats";
-import { fmt } from "../../util/format";
+import { dur, esc, fmt } from "../../util/format";
 import { cb, num, row } from "../templates";
 
 function drawExcludeChips(root: HTMLElement, sum: GardenSummary | null): void {
@@ -30,6 +31,8 @@ export const harvestTab: TabView = {
         ${cb("skipPreserved", "Přeskočit preserved plody")}
         ${cb("onlyMutated", "Sklízet jen plody s mutací")}
         ${cb("sellAfter", "Po sklizni prodat vše 💰")}
+        ${cb("waitWeather", "Počkat na mutaci z počasí, když se to vyplatí")}
+        <div class="muted" style="font-size:10.5px">Zralý plod nechám na poli, jen dokud počasí trvá a čekání vynese víc než nová sadba. „Sklidit teď“ nečeká.</div>
         <h4>Nesklízet tyto druhy <span class="muted" style="text-transform:none;letter-spacing:0">(klikni)</span></h4>
         <div class="chips" data-chips="excludeSpecies"></div>
         <h4>Upozornění</h4>
@@ -43,7 +46,11 @@ export const harvestTab: TabView = {
         <div class="muted" style="font-size:10.5px">Změna se projeví po obnovení stránky (F5).</div>
         <div class="btns"><button class="btn" data-run="harvest">🌾 Sklidit teď</button></div>`,
   live({ live, root, sum, statusHTML }) {
-    live.innerHTML = statusHTML + row("📷 Zapsáno do sbírky", `${fmt(session.logged)} · celkem ${fmt(allTime.logged)}`);
+    const { weather } = state.game;
+    const left = weather ? weather.endsAt - Date.now() : 0;
+    live.innerHTML = statusHTML +
+      (weather && left > 0 ? row(`🌦 ${esc(weather.name)} · ještě ${dur(left)}`, `na mutaci čeká ${fmt(cropsWaitingForWeather(state.game).size)}`) : "") +
+      row("📷 Zapsáno do sbírky", `${fmt(session.logged)} · celkem ${fmt(allTime.logged)}`);
     drawExcludeChips(root, sum);
   },
 };

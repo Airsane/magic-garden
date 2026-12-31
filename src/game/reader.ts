@@ -4,6 +4,7 @@ import { readAtom } from "./store";
 import { readPets, type Pet } from "./pets";
 import { clampPlayers } from "./pricing";
 import { seedOffers, type SeedOffer } from "./shop";
+import { readWeather, type Weather } from "./weather";
 import type { Tiles } from "./garden";
 import type { Journal } from "./journal";
 import type { Positions } from "./layout";
@@ -34,8 +35,10 @@ export interface GameSnapshot {
   pets: Pet[] | null;
   /** hráčů v místnosti 1–6 (bonus za přátele) */
   players: number;
-  /** semínka skladem v obchodě (aktuální restock) */
+  /** semínka skladem v otevřených obchodech (aktuální restock) */
   seedOffers: SeedOffer[];
+  /** počasí, které právě mutuje plody */
+  weather: Weather | null;
   /** sbírka (deník) hráče */
   journal: Journal | null;
 }
@@ -109,6 +112,7 @@ export async function readGame(): Promise<GameSnapshot> {
     pets: readPets(Array.isArray(petsA) ? petsA : petsB),
     players: clampPlayers(players),
     seedOffers: seedOffers(roomState, mySlot),
+    weather: readWeather(roomState),
     journal: data?.journal || null,
   };
 }

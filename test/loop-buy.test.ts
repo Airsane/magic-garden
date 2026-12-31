@@ -15,6 +15,8 @@ vi.mock("../src/farm/journal", () => ({ doLogCrops: vi.fn(async () => 0), clearJ
 const { S } = await import("../src/config");
 const { doBuy } = await import("../src/farm/buy");
 const { cycle } = await import("../src/farm/loop");
+const { cmdSellAll } = await import("../src/net/commands");
+const { state } = await import("../src/state");
 
 describe("cycle buy step", () => {
   beforeEach(() => { vi.mocked(doBuy).mockClear(); S.buyOn = false; });
@@ -31,5 +33,23 @@ describe("cycle buy step", () => {
     S.buyOn = true;
     await cycle();
     expect(doBuy).toHaveBeenCalledWith(game, false);
+  });
+});
+
+describe("cycle sell step", () => {
+  const run = async (cropInv: number, backoff: number) => {
+    vi.mocked(cmdSellAll).mockClear();
+    Object.assign(S, { harvestOn: true, sellAfter: true });
+    Object.assign(game, { cropInv }); state.backoffHarvest = backoff;
+    await cycle();
+    return vi.mocked(cmdSellAll).mock.calls.length;
+  };
+  it("sells a full bag that blocks the harvest and resumes harvesting", async () => {
+    expect(await run(100, Date.now() + 60_000)).toBe(1);
+    expect(state.backoffHarvest).toBe(0);
+  });
+  it("does not sell when nothing is stuck or the bag is empty", async () => {
+    expect(await run(100, 0)).toBe(0);
+    expect(await run(0, Date.now() + 60_000)).toBe(0);
   });
 });

@@ -2,19 +2,26 @@
 //
 //  • Obchod místnosti: stateAtom → child.data.shops.seed =
 //    { restockId, startedAtMs, inventory: [{ species, initialStock }] };
-//    restockId null = zavřeno.
-//  • Už koupeno: myUserSlotAtom → data.shopPurchases.seed =
+//    restockId null = zavřeno (sklad v datech zůstává).
+//  • Obchody podle počasí (rain, snow, thunder, dawn, amber) a sezónní spooky mají stejný
+//    tvar, otevřené jsou jen po dobu počasí a prodávají i jiné věci než semínka.
+//  • Už koupeno: myUserSlotAtom → data.shopPurchases[obchod] =
 //    { restockId, purchases: { [species]: počet } } – platí jen pro stejný
 //    restockId (záznam bez restockId je starý formát a platí vždy).
-//  • Příkaz: { type: "PurchaseShopItem", shop: "seed", viewMode,
+//  • Příkaz: { type: "PurchaseShopItem", shop, viewMode,
 //    item: { itemType: "Seed", species }, quantity? } – quantity jen když > 1.
 
 import { plantInfo } from "../data/catalog";
+
+/** Obchody, kde se dají koupit semínka. */
+export const SEED_SHOPS = ["seed", "rain", "snow", "thunder", "dawn", "amber", "spooky"] as const;
+export type SeedShop = (typeof SEED_SHOPS)[number];
 
 export interface SeedOffer {
   species: string;
   /** zbývá v obchodě pro aktuální restock */
   remaining: number;
+  shop: SeedShop;
 }
 
 export interface SeedPurchase {
@@ -56,23 +63,27 @@ interface RawShop { restockId?: string | null; inventory?: unknown }
 interface RawPurchases { restockId?: string; purchases?: Record<string, unknown> }
 
 export function seedOffers(state: unknown, mySlot: unknown): SeedOffer[] {
-  const shop = (state as { child?: { data?: { shops?: { seed?: RawShop } } } } | null)?.child?.data?.shops?.seed;
-  if (!shop || shop.restockId == null || !Array.isArray(shop.inventory)) return [];
-  const entry = (mySlot as { data?: { shopPurchases?: { seed?: RawPurchases } } } | null)?.data?.shopPurchases?.seed;
-  const current = entry && (!("restockId" in entry) || entry.restockId === shop.restockId);
-  const bought = (current && entry.purchases) || {};
+  const shops = (state as { child?: { data?: { shops?: Partial<Record<SeedShop, RawShop>> } } } | null)?.child?.data?.shops;
+  const purchases = (mySlot as { data?: { shopPurchases?: Partial<Record<SeedShop, RawPurchases>> } } | null)?.data?.shopPurchases;
   const out: SeedOffer[] = [];
-  for (const it of shop.inventory as { species?: unknown; initialStock?: unknown }[]) {
-    const species = typeof it?.species === "string" ? it.species : "";
-    const stock = Number(it?.initialStock);
-    if (!species || !Number.isFinite(stock)) continue;
-    const remaining = Math.max(0, stock - (Number(bought[species]) || 0));
-    if (remaining > 0) out.push({ species, remaining });
+  for (const key of SEED_SHOPS) {
+    const shop = shops?.[key];
+    if (!shop || shop.restockId == null || !Array.isArray(shop.inventory)) continue;
+    const entry = purchases?.[key];
+    const current = entry && (!("restockId" in entry) || entry.restockId === shop.restockId);
+    const bought = (current && entry.purchases) || {};
+    for (const it of shop.inventory as { species?: unknown; initialStock?: unknown }[]) {
+      const species = typeof it?.species === "string" ? it.species : "";
+      const stock = Number(it?.initialStock);
+      if (!species || !Number.isFinite(stock)) continue;
+      const remaining = Math.max(0, stock - (Number(bought[species]) || 0));
+      if (remaining > 0) out.push({ species, remaining, shop: key });
+    }
   }
   return out;
 }
 
-export function planSeedPurchases(offers: readonly SeedOffer[], o: BuyOptions): SeedPurchase[] {
+export function planSeedPurchases(offers: readonly Pick<SeedOffer, "species" | "remaining">[], o: BuyOptions): SeedPurchase[] {
   if (o.coins == null || !Number.isFinite(o.coins)) return [];
   const rank = (sp: string) => { const i = o.order.indexOf(sp); return i < 0 ? Infinity : i; };
   const candidates = offers
@@ -120,15 +131,15 @@ export function confirmPurchases(plan: readonly SeedPurchase[], before: Record<s
   return out;
 }
 
-const VIEW_MODE_KEY = /^shop:.*:seed:viewMode$/;
+const VIEW_MODE_KEY = /^shop:.*:([^:]+):viewMode$/;
 
 /** Zobrazení obchodu, které si hráč zvolil (hra ho drží v localStorage); jinak "list". */
-export function readViewMode(storage: Pick<Storage, "length" | "key" | "getItem"> | null): ShopViewMode {
+export function readViewMode(storage: Pick<Storage, "length" | "key" | "getItem"> | null, shop: SeedShop = "seed"): ShopViewMode {
   if (!storage) return "list";
   try {
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
-      if (!key || !VIEW_MODE_KEY.test(key)) continue;
+      if (!key || VIEW_MODE_KEY.exec(key)?.[1] !== shop) continue;
       const raw = storage.getItem(key);
       let v: unknown = raw;
       try { v = JSON.parse(raw ?? ""); } catch {}
@@ -138,10 +149,10 @@ export function readViewMode(storage: Pick<Storage, "length" | "key" | "getItem"
   return "list";
 }
 
-export function purchaseCommand(species: string, quantity: number, viewMode: ShopViewMode): { type: string } & Record<string, unknown> {
+export function purchaseCommand(species: string, quantity: number, viewMode: ShopViewMode, shop: SeedShop = "seed"): { type: string } & Record<string, unknown> {
   return {
     type: "PurchaseShopItem",
-    shop: "seed",
+    shop,
     viewMode,
     item: { itemType: "Seed", species },
     ...(quantity > 1 ? { quantity } : {}),

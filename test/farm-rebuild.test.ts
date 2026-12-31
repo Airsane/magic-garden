@@ -124,11 +124,11 @@ describe("pet reserve", () => {
   });
   it("buys missing food even when it is not among the most profitable, but only once", async () => {
     setup([]); world.pets = [pet]; S.buyBestCount = 1;
-    world.offers = [{ species: "Carrot", remaining: 9 }];
+    world.seeds = { Aloe: 10 }; world.offers = [{ species: "Aloe", remaining: 9, shop: "seed" }, { species: "Carrot", remaining: 9, shop: "seed" }];
     S.plantSkipMulti = true;
     await doBuy(snap(), false);
-    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Carrot", 2]]);
-    world.seeds = { Carrot: 2 };
+    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Carrot", 2, "seed"]]);
+    world.seeds = { Aloe: 10, Carrot: 2 };
     vi.mocked(cmdBuySeed).mockClear(); state.backoffBuy = 0;
     await doBuy(snap(), false);
     expect(cmdBuySeed).not.toHaveBeenCalled();

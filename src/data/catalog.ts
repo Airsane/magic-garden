@@ -17,10 +17,12 @@ export interface PlantInfo {
   /** násobitel ceny při velikosti 100 */
   maxSize: number;
   harvest: HarvestType;
-  /** plodů na jednu sklizeň (Single = 1) */
+  /** plodů na jednu sklizeň (Single = 1, záhony průměr) */
   slots: number;
-  /** doba do dozrání víckrát sklízené rostliny (s) */
-  secondsToMature: number | null;
+  /** od zasazení do první sklizně (s) */
+  growSeconds: number | null;
+  /** mezi dalšími sklizněmi (s); null = jednorázová */
+  regrowSeconds: number | null;
 }
 
 export interface MutationInfo {
@@ -37,6 +39,14 @@ export interface PetInfo {
   diet: string[];
   /** plná sytost (coinsToFullyReplenishHunger) */
   max: number;
+}
+
+export interface WeatherInfo {
+  name: string;
+  /** klíč mutace, kterou počasí dává */
+  mutation: string;
+  /** šance na plod za minutu (%) */
+  chance: number;
 }
 
 const plants = Object.values(data.plants as Record<string, PlantInfo>);
@@ -61,3 +71,7 @@ export const petInfo = (species: string): PetInfo | null =>
 
 export const mutationInfo = (keyOrName: string): MutationInfo | null =>
   mutationIdx.get(String(keyOrName).trim().toLowerCase()) ?? null;
+
+/** Počasí podle klíče hry (Rain, Frost, Thunderstorm, Dawn, AmberMoon). */
+export const weatherInfo = (key: string): WeatherInfo | null =>
+  (data.weathers as Record<string, WeatherInfo>)[key] ?? null;

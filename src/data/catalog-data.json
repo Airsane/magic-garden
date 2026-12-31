@@ -1,6 +1,6 @@
 {
   "source": "https://mg-api.ariedam.fr/data",
-  "fetchedAt": "2026-11-09T08:35:56.454Z",
+  "fetchedAt": "2026-12-31T11:11:30.929Z",
   "plants": {
     "Carrot": {
       "species": "Carrot",
@@ -10,7 +10,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 4,
+      "regrowSeconds": null
     },
     "Cabbage": {
       "species": "Cabbage",
@@ -20,7 +21,8 @@
       "maxSize": 3,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 45
+      "growSeconds": 97.5,
+      "regrowSeconds": 52.5
     },
     "Strawberry": {
       "species": "Strawberry",
@@ -30,7 +32,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 5,
-      "secondsToMature": 70
+      "growSeconds": 85,
+      "regrowSeconds": 15
     },
     "Aloe": {
       "species": "Aloe",
@@ -40,7 +43,8 @@
       "maxSize": 2.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 45,
+      "regrowSeconds": null
     },
     "Beet": {
       "species": "Beet",
@@ -50,7 +54,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 60,
+      "regrowSeconds": null
     },
     "Daisy": {
       "species": "Daisy",
@@ -59,8 +64,9 @@
       "sellPrice": 130,
       "maxSize": 2.5,
       "harvest": "Single",
-      "slots": 1,
-      "secondsToMature": null
+      "slots": 3,
+      "growSeconds": 90,
+      "regrowSeconds": null
     },
     "PurpleDaisy": {
       "species": "PurpleDaisy",
@@ -70,7 +76,8 @@
       "maxSize": 2.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 60,
+      "regrowSeconds": null
     },
     "Clover": {
       "species": "Clover",
@@ -79,8 +86,9 @@
       "sellPrice": 30,
       "maxSize": 3,
       "harvest": "Single",
-      "slots": 1,
-      "secondsToMature": null
+      "slots": 9,
+      "growSeconds": 360,
+      "regrowSeconds": null
     },
     "FourLeafClover": {
       "species": "FourLeafClover",
@@ -90,7 +98,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 240,
+      "regrowSeconds": null
     },
     "Rose": {
       "species": "Rose",
@@ -100,7 +109,8 @@
       "maxSize": 4,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 300,
+      "regrowSeconds": null
     },
     "FavaBean": {
       "species": "FavaBean",
@@ -110,7 +120,8 @@
       "maxSize": 3,
       "harvest": "Multiple",
       "slots": 8,
-      "secondsToMature": 900
+      "growSeconds": 1260,
+      "regrowSeconds": 360
     },
     "Delphinium": {
       "species": "Delphinium",
@@ -120,7 +131,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 25,
+      "regrowSeconds": null
     },
     "Snowdrop": {
       "species": "Snowdrop",
@@ -129,8 +141,9 @@
       "sellPrice": 250,
       "maxSize": 1.85,
       "harvest": "Single",
-      "slots": 1,
-      "secondsToMature": null
+      "slots": 5,
+      "growSeconds": 150,
+      "regrowSeconds": null
     },
     "SnowdropDouble": {
       "species": "SnowdropDouble",
@@ -140,7 +153,8 @@
       "maxSize": 1.85,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 120,
+      "regrowSeconds": null
     },
     "Blueberry": {
       "species": "Blueberry",
@@ -150,7 +164,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 5,
-      "secondsToMature": 105
+      "growSeconds": 138,
+      "regrowSeconds": 33
     },
     "Apple": {
       "species": "Apple",
@@ -160,7 +175,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 7,
-      "secondsToMature": 79200
+      "growSeconds": 81000,
+      "regrowSeconds": 1800
     },
     "OrangeTulip": {
       "species": "OrangeTulip",
@@ -170,7 +186,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 8,
+      "regrowSeconds": null
     },
     "Tomato": {
       "species": "Tomato",
@@ -180,7 +197,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 2,
-      "secondsToMature": 1100
+      "growSeconds": 1160,
+      "regrowSeconds": 60
     },
     "Daffodil": {
       "species": "Daffodil",
@@ -190,7 +208,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 50,
+      "regrowSeconds": null
     },
     "Corn": {
       "species": "Corn",
@@ -200,7 +219,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 130
+      "growSeconds": 175,
+      "regrowSeconds": 45
     },
     "Watermelon": {
       "species": "Watermelon",
@@ -210,7 +230,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 720,
+      "regrowSeconds": null
     },
     "Echeveria": {
       "species": "Echeveria",
@@ -220,7 +241,8 @@
       "maxSize": 2.75,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 1200,
+      "regrowSeconds": null
     },
     "Pumpkin": {
       "species": "Pumpkin",
@@ -230,7 +252,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 2100,
+      "regrowSeconds": null
     },
     "Cattail": {
       "species": "Cattail",
@@ -239,8 +262,9 @@
       "sellPrice": 1800,
       "maxSize": 2.5,
       "harvest": "Single",
-      "slots": 1,
-      "secondsToMature": null
+      "slots": 8,
+      "growSeconds": 180,
+      "regrowSeconds": null
     },
     "VariegatedCattail": {
       "species": "VariegatedCattail",
@@ -250,7 +274,8 @@
       "maxSize": 2.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 120,
+      "regrowSeconds": null
     },
     "Pear": {
       "species": "Pear",
@@ -260,7 +285,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 7,
-      "secondsToMature": 79200
+      "growSeconds": 87300,
+      "regrowSeconds": 8100
     },
     "Gentian": {
       "species": "Gentian",
@@ -270,7 +296,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 90,
+      "regrowSeconds": null
     },
     "Lavender": {
       "species": "Lavender",
@@ -280,7 +307,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 100,
+      "regrowSeconds": null
     },
     "Coconut": {
       "species": "Coconut",
@@ -290,7 +318,8 @@
       "maxSize": 3,
       "harvest": "Multiple",
       "slots": 7,
-      "secondsToMature": 79200
+      "growSeconds": 84600,
+      "regrowSeconds": 5400
     },
     "PineTree": {
       "species": "PineTree",
@@ -300,7 +329,8 @@
       "maxSize": 3.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 79200,
+      "regrowSeconds": null
     },
     "Banana": {
       "species": "Banana",
@@ -310,7 +340,8 @@
       "maxSize": 1.7,
       "harvest": "Multiple",
       "slots": 5,
-      "secondsToMature": 79200
+      "growSeconds": 85950,
+      "regrowSeconds": 6750
     },
     "Leek": {
       "species": "Leek",
@@ -320,7 +351,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 90,
+      "regrowSeconds": null
     },
     "Lily": {
       "species": "Lily",
@@ -330,7 +362,8 @@
       "maxSize": 2.75,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 240,
+      "regrowSeconds": null
     },
     "Saffron": {
       "species": "Saffron",
@@ -340,7 +373,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 120,
+      "regrowSeconds": null
     },
     "Cardoon": {
       "species": "Cardoon",
@@ -350,7 +384,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 120,
+      "regrowSeconds": null
     },
     "Camellia": {
       "species": "Camellia",
@@ -360,7 +395,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 8,
-      "secondsToMature": 79200
+      "growSeconds": 87300,
+      "regrowSeconds": 8100
     },
     "Squash": {
       "species": "Squash",
@@ -370,7 +406,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 3,
-      "secondsToMature": 1500
+      "growSeconds": 2400,
+      "regrowSeconds": 900
     },
     "Peach": {
       "species": "Peach",
@@ -380,7 +417,8 @@
       "maxSize": 3,
       "harvest": "Multiple",
       "slots": 7,
-      "secondsToMature": 79200
+      "growSeconds": 87300,
+      "regrowSeconds": 8100
     },
     "BurrosTail": {
       "species": "BurrosTail",
@@ -390,7 +428,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 2,
-      "secondsToMature": 1800
+      "growSeconds": 2070,
+      "regrowSeconds": 270
     },
     "Persimmon": {
       "species": "Persimmon",
@@ -400,7 +439,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 6,
-      "secondsToMature": 79200
+      "growSeconds": 84600,
+      "regrowSeconds": 5400
     },
     "Mushroom": {
       "species": "Mushroom",
@@ -410,7 +450,8 @@
       "maxSize": 3.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 79200,
+      "regrowSeconds": null
     },
     "Cactus": {
       "species": "Cactus",
@@ -420,7 +461,8 @@
       "maxSize": 1.8,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 10800,
+      "regrowSeconds": null
     },
     "Bamboo": {
       "species": "Bamboo",
@@ -430,7 +472,8 @@
       "maxSize": 2,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 79200,
+      "regrowSeconds": null
     },
     "Eggplant": {
       "species": "Eggplant",
@@ -440,7 +483,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 3,
-      "secondsToMature": 79200
+      "growSeconds": 90000,
+      "regrowSeconds": 10800
     },
     "PricklyPear": {
       "species": "PricklyPear",
@@ -450,7 +494,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 5,
-      "secondsToMature": 79200
+      "growSeconds": 84600,
+      "regrowSeconds": 5400
     },
     "VioletCort": {
       "species": "VioletCort",
@@ -460,7 +505,8 @@
       "maxSize": 3.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 79200,
+      "regrowSeconds": null
     },
     "Chrysanthemum": {
       "species": "Chrysanthemum",
@@ -470,7 +516,8 @@
       "maxSize": 2.75,
       "harvest": "Multiple",
       "slots": 7,
-      "secondsToMature": 79200
+      "growSeconds": 95400,
+      "regrowSeconds": 16200
     },
     "Date": {
       "species": "Date",
@@ -480,7 +527,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 11,
-      "secondsToMature": 79200
+      "growSeconds": 90000,
+      "regrowSeconds": 10800
     },
     "Grape": {
       "species": "Grape",
@@ -490,7 +538,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 79200
+      "growSeconds": 80550,
+      "regrowSeconds": 1350
     },
     "Poinsettia": {
       "species": "Poinsettia",
@@ -500,7 +549,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 4,
-      "secondsToMature": 79200
+      "growSeconds": 79740,
+      "regrowSeconds": 540
     },
     "Habanero": {
       "species": "Habanero",
@@ -510,7 +560,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 8,
-      "secondsToMature": 79200
+      "growSeconds": 80100,
+      "regrowSeconds": 900
     },
     "Pepper": {
       "species": "Pepper",
@@ -520,7 +571,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 9,
-      "secondsToMature": 79200
+      "growSeconds": 79470,
+      "regrowSeconds": 270
     },
     "Ube": {
       "species": "Ube",
@@ -530,7 +582,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 3600,
+      "regrowSeconds": null
     },
     "Milkcap": {
       "species": "Milkcap",
@@ -540,7 +593,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 79200,
+      "regrowSeconds": null
     },
     "Lemon": {
       "species": "Lemon",
@@ -550,7 +604,8 @@
       "maxSize": 3,
       "harvest": "Multiple",
       "slots": 6,
-      "secondsToMature": 79200
+      "growSeconds": 84600,
+      "regrowSeconds": 5400
     },
     "PassionFruit": {
       "species": "PassionFruit",
@@ -560,7 +615,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 2,
-      "secondsToMature": 79200
+      "growSeconds": 84600,
+      "regrowSeconds": 5400
     },
     "DragonFruit": {
       "species": "DragonFruit",
@@ -570,7 +626,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 7,
-      "secondsToMature": 79200
+      "growSeconds": 79650,
+      "regrowSeconds": 450
     },
     "Cacao": {
       "species": "Cacao",
@@ -580,7 +637,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 6,
-      "secondsToMature": 79200
+      "growSeconds": 84600,
+      "regrowSeconds": 5400
     },
     "Lychee": {
       "species": "Lychee",
@@ -590,7 +648,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 6,
-      "secondsToMature": 79200
+      "growSeconds": 80100,
+      "regrowSeconds": 900
     },
     "Sunflower": {
       "species": "Sunflower",
@@ -600,7 +659,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 10800
+      "growSeconds": 90000,
+      "regrowSeconds": 79200
     },
     "Marigold": {
       "species": "Marigold",
@@ -610,7 +670,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 14400
+      "growSeconds": 93600,
+      "regrowSeconds": 79200
     },
     "Dawnbreaker": {
       "species": "Dawnbreaker",
@@ -620,7 +681,8 @@
       "maxSize": 3,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 244800,
+      "regrowSeconds": null
     },
     "Emberbloom": {
       "species": "Emberbloom",
@@ -629,8 +691,9 @@
       "sellPrice": 5000000,
       "maxSize": 2.5,
       "harvest": "Single",
-      "slots": 1,
-      "secondsToMature": null
+      "slots": 6,
+      "growSeconds": 450,
+      "regrowSeconds": null
     },
     "Embercrown": {
       "species": "Embercrown",
@@ -640,7 +703,8 @@
       "maxSize": 2.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 79200,
+      "regrowSeconds": null
     },
     "Starweaver": {
       "species": "Starweaver",
@@ -650,7 +714,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 86400
+      "growSeconds": 252000,
+      "regrowSeconds": 165600
     },
     "ThunderCelestial": {
       "species": "ThunderCelestial",
@@ -660,7 +725,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 16,
-      "secondsToMature": 86400
+      "growSeconds": 86737.5,
+      "regrowSeconds": 337.5
     },
     "ThunderCelestialShroomPlant": {
       "species": "ThunderCelestialShroomPlant",
@@ -670,7 +736,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 16,
-      "secondsToMature": 86400
+      "growSeconds": 86737.5,
+      "regrowSeconds": 337.5
     },
     "DawnCelestial": {
       "species": "DawnCelestial",
@@ -680,7 +747,8 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 1,
-      "secondsToMature": 86400
+      "growSeconds": 252000,
+      "regrowSeconds": 165600
     },
     "MoonCelestial": {
       "species": "MoonCelestial",
@@ -690,7 +758,8 @@
       "maxSize": 2,
       "harvest": "Multiple",
       "slots": 3,
-      "secondsToMature": 86400
+      "growSeconds": 252000,
+      "regrowSeconds": 165600
     },
     "GhostPlant": {
       "species": "GhostPlant",
@@ -700,7 +769,8 @@
       "maxSize": 2.75,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 600,
+      "regrowSeconds": null
     },
     "Foxfire": {
       "species": "Foxfire",
@@ -709,8 +779,9 @@
       "sellPrice": 100000,
       "maxSize": 2.5,
       "harvest": "Single",
-      "slots": 1,
-      "secondsToMature": null
+      "slots": 6,
+      "growSeconds": 900,
+      "regrowSeconds": null
     },
     "Witchfire": {
       "species": "Witchfire",
@@ -720,7 +791,8 @@
       "maxSize": 2.5,
       "harvest": "Single",
       "slots": 1,
-      "secondsToMature": null
+      "growSeconds": 1800,
+      "regrowSeconds": null
     },
     "DeadlyNightshade": {
       "species": "DeadlyNightshade",
@@ -730,7 +802,96 @@
       "maxSize": 2.5,
       "harvest": "Multiple",
       "slots": 3,
-      "secondsToMature": 79200
+      "growSeconds": 81900,
+      "regrowSeconds": 2700
+    },
+    "Potato": {
+      "species": "Potato",
+      "name": "Potato",
+      "seedPrice": 400,
+      "sellPrice": 2000,
+      "maxSize": 3,
+      "harvest": "Single",
+      "slots": 1,
+      "growSeconds": 120,
+      "regrowSeconds": null
+    },
+    "ScrubFir": {
+      "species": "ScrubFir",
+      "name": "Scrub Fir",
+      "seedPrice": 5000,
+      "sellPrice": 7000,
+      "maxSize": 2,
+      "harvest": "Single",
+      "slots": 3,
+      "growSeconds": 270,
+      "regrowSeconds": null
+    },
+    "ScrubFirDecorated": {
+      "species": "ScrubFirDecorated",
+      "name": "Decorated Scrub Fir",
+      "seedPrice": null,
+      "sellPrice": 88888,
+      "maxSize": 2,
+      "harvest": "Single",
+      "slots": 1,
+      "growSeconds": 180,
+      "regrowSeconds": null
+    },
+    "BlackTruffle": {
+      "species": "BlackTruffle",
+      "name": "Black Truffle",
+      "seedPrice": 45000,
+      "sellPrice": 150000,
+      "maxSize": 3,
+      "harvest": "Single",
+      "slots": 1,
+      "growSeconds": 180,
+      "regrowSeconds": null
+    },
+    "DouglasFir": {
+      "species": "DouglasFir",
+      "name": "Douglas Fir",
+      "seedPrice": 30000,
+      "sellPrice": 200000,
+      "maxSize": 3.5,
+      "harvest": "Single",
+      "slots": 1,
+      "growSeconds": 79200,
+      "regrowSeconds": null
+    },
+    "Holly": {
+      "species": "Holly",
+      "name": "Holly",
+      "seedPrice": 10000000,
+      "sellPrice": 15000,
+      "maxSize": 2,
+      "harvest": "Multiple",
+      "slots": 14,
+      "growSeconds": 79537.5,
+      "regrowSeconds": 337.5
+    },
+    "Enoki": {
+      "species": "Enoki",
+      "name": "Enoki",
+      "seedPrice": 900000,
+      "sellPrice": 400000,
+      "maxSize": 3,
+      "harvest": "Single",
+      "slots": 4,
+      "growSeconds": 79595.99999999999,
+      "regrowSeconds": null
+    },
+    "VelvetEnoki": {
+      "species": "VelvetEnoki",
+      "name": "Velvet Enoki",
+      "seedPrice": null,
+      "sellPrice": 6000000,
+      "maxSize": 3,
+      "harvest": "Single",
+      "slots": 1,
+      "growSeconds": 79200,
+      "regrowSeconds": null
     }
   },
   "mutations": {
@@ -1148,6 +1309,66 @@
         "DeadlyNightshade"
       ],
       "max": 75000
+    },
+    "Hedgehog": {
+      "species": "Hedgehog",
+      "name": "Hedgehog",
+      "diet": [
+        "Apple",
+        "Potato",
+        "Beet",
+        "Snowdrop"
+      ],
+      "max": 1500
+    },
+    "Puffin": {
+      "species": "Puffin",
+      "name": "Puffin",
+      "diet": [
+        "Leek",
+        "Holly",
+        "Poinsettia",
+        "Gentian"
+      ],
+      "max": 50000
+    },
+    "MuskOx": {
+      "species": "MuskOx",
+      "name": "Muskox",
+      "diet": [
+        "PineTree",
+        "DouglasFir",
+        "Cardoon",
+        "Mushroom"
+      ],
+      "max": 150000
+    }
+  },
+  "weathers": {
+    "Rain": {
+      "name": "Rain",
+      "mutation": "Wet",
+      "chance": 7
+    },
+    "Frost": {
+      "name": "Snow",
+      "mutation": "Chilled",
+      "chance": 7
+    },
+    "Thunderstorm": {
+      "name": "Thunderstorm",
+      "mutation": "Thunderstruck",
+      "chance": 7
+    },
+    "Dawn": {
+      "name": "Dawn",
+      "mutation": "Dawnlit",
+      "chance": 1
+    },
+    "AmberMoon": {
+      "name": "Amber Moon",
+      "mutation": "Ambershine",
+      "chance": 1
     }
   }
 }

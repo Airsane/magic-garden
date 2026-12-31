@@ -50,7 +50,7 @@ Posílané příkazy (`net/commands.ts`):
 | `SellAllCrops` | – |
 | `RemoveGardenObject` | `slot`, `slotType: "Dirt"` – vykopání lopatou (nevratné) |
 | `LogItem` | `target: { kind: "growSlot", slot, slotsIndex }` – zápis plodu do sbírky |
-| `PurchaseShopItem` | `shop: "seed"`, `viewMode` (`"list"`/`"grid"` z localStorage hry), `item: { itemType: "Seed", species }`, `quantity?` (jen > 1) |
+| `PurchaseShopItem` | `shop` (`"seed"`, `"snow"`, `"dawn"`…), `viewMode` (`"list"`/`"grid"` z localStorage hry), `item: { itemType: "Seed", species }`, `quantity?` (jen > 1) |
 
 Mimo `QuinoaCommand` posílá anti-AFK ještě `PlayerPosition` (bez čísla).
 
@@ -83,8 +83,8 @@ hledají podle `debugLabel` v `window.jotaiAtomCache`:
 | `myPredictedPetSlotsAtom` / `myPrimitivePetSlotsAtom` | aktivní mazlíčci |
 | `positionAtom` | pozice hráče (anti-AFK) |
 | `numPlayersAtom` | počet hráčů (bonus za přátele) |
-| `stateAtom` | `child.data.shops.seed` – obchod místnosti (`restockId`, `inventory`) |
-| `myUserSlotAtom` | `data.shopPurchases.seed` – co hráč koupil v aktuálním restocku |
+| `stateAtom` | `child.data.shops[obchod]` (`restockId`, `inventory`), `weather` a `weatherWindow` |
+| `myUserSlotAtom` | `data.shopPurchases[obchod]` – co hráč koupil v aktuálním restocku |
 
 Tvar dat se může s verzí hry měnit, proto jsou typy v `game/*.ts` „volné“
 (všechna pole volitelná) a čtení je všude defenzivní. Když hra něco přejmenuje,
@@ -113,9 +113,11 @@ cenu 0. Vzorec je zjištěný z Aries Mod, kód je vlastní.
   `node scripts/update-catalog.mjs`.
 - **Hodnota pole** (`game/value.ts`) – zralé, podle filtrů sklizně, celé pole
   (velikost a mutace rostoucích plodů jsou dané už při zasazení) a batoh.
-- **Doby růstu** (`game/growtimes.ts`) – katalog zná jen dozrání víckrát
-  sklízených rostlin, doba dozrání plodu se proto učí z `endTime − startTime`
-  plodů na poli (každou sekundu v `tick()`), localStorage `mg-autofarm-growtimes`.
+- **Doby růstu** (`game/growtimes.ts`) – z katalogu, počítané jako ve hře:
+  dorůstání = `baseGrowSeconds × (1 + growStaggerMultiplier / 2)` (násobitel výchozí 1),
+  první sklizeň = `secondsToMature` + dorůstání, jednorázové = `baseGrowSeconds`. Když doba
+  v katalogu chybí, učí se z `endTime − startTime` plodů na poli. Záhony (Snowdrop, Cattail…)
+  dají z jednoho semínka víc plodů, `slots` je průměr.
 - **Zisk** (`game/profit.ts`) – tržba = rostlin × sklizní × plodů na sklizeň × cena,
   náklad = rostlin × cena semínka (jednou za rostlinu), doba = růst + (sklizní − 1) × dorůstání.
   Záložka Kalkulačka (`ui/tabs/calc.ts`) drží svůj stav v `ui/calc/state.ts`
@@ -124,9 +126,20 @@ cenu 0. Vzorec je zjištěný z Aries Mod, kód je vlastní.
 ## Sázení a nákup podle zisku
 
 `game/planting.ts` počítá zisk políčka za hodinu (velikost 75, bez mutací). U jednorázových
-rostlin odečítá semínko, u rostlin na víc sklizní počítá jen dorůstání. Jednorázový druh
+rostlin odečítá semínko, u rostlin na víc sklizní počítá jen dorůstání. `pace` zohledňuje
+rychlost skriptu: kolo trvá aspoň tak dlouho jako sklizeň a osázení celé zahrady. Jednorázový druh
 s neznámou dobou růstu se nejdřív zasadí (a koupí) v jednom kuse, aby se doba naučila.
 Používá to `farm/plant.ts` (`plantMode: "profit"`) a `farm/buy.ts` (`buyBest`).
+
+## Počasí
+
+Obchody podle počasí mají stejný tvar i příkaz jako běžný obchod, zavřený má `restockId: null`.
+`farm/buy.ts` v nich první nákup udělá po jednom kuse, po ověření se zásobí do `weatherTarget`
+a po 3 neúspěších obchod do obnovení stránky vynechá.
+
+`game/weather.ts` rozhoduje, jestli zralý plod nechat na poli: ano, když šance na mutaci za
+minutu × přírůstek ceny převýší zisk políčka za minutu, nejdéle do `weatherWindow.endsAtMs`.
+Pravidla mutací jsou ze hry: jedna ze skupiny, jen Wet + Chilled = Frozen.
 
 ## Sázení do řádků
 

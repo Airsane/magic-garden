@@ -54,7 +54,7 @@ function drawSeeds(root: HTMLElement): void {
         <span class="n"${q && !skipped ? "" : ' style="opacity:.45"'}>${i + 1}. ${esc(sp)}</span>
         ${note ? `<span class="q">${note}</span>` : ""}
         <span class="q">${fmt(q)} ks</span>${right}</div>`;
-  }).join("") + `<div class="muted" style="font-size:10.5px;margin-top:4px">Druhy bez semínek se přeskočí.${byProfit ? " „?“ = dobu růstu ještě neznám, jednorázový druh nejdřív zkusím v jednom kuse." : ""}</div>`;
+  }).join("") + `<div class="muted" style="font-size:10.5px;margin-top:4px">Druhy bez semínek se přeskočí.${byProfit ? " Počítá i s tím, jak rychle skript stíhá sklízet a sázet. „?“ = dobu růstu neznám, jednorázový druh nejdřív zkusím v jednom kuse." : ""}</div>`;
 
   const redraw = () => { save(); box.dataset.key = ""; drawSeeds(root); };
   box.querySelectorAll<HTMLInputElement>("[data-en]").forEach((c) => c.addEventListener("change", () => {
@@ -123,7 +123,13 @@ export const plantTab: TabView = {
         ${cb("buyBest", "Kupovat jen nejvýdělečnější")}
         ${num("buyBestCount", "Kolik nejvýdělečnějších druhů", 1)}
         ${num("buyTarget", "Držet v batohu (ks od druhu)", 1)}
+        ${num("buyMaxGrowH", "Nekupovat, co roste déle než (h)", 0)}
         ${num("buyCoinReserve", "Nechat si mincí", 0)}
+        <div class="muted" style="font-size:10.5px">Limit růstu platí pro nejvýdělečnější semínka, 0 = bez omezení.</div>
+        <h4>Obchody podle počasí</h4>
+        ${cb("buyWeather", "Kupovat i v nich (sníh, bouřka, úsvit…)")}
+        ${num("weatherTarget", "Zásobit se do (ks od druhu)", 1)}
+        <div class="muted" style="font-size:10.5px">Otevřené jsou jen, dokud počasí trvá. Vybírám vždy nejvýdělečnější druhy, první nákup je jeden kus na zkoušku. Platí jen se zapnutým nákupem. Aby se zasadily přednostně, nastav režim „Podle zisku“.</div>
         <h4>Nekupovat <span class="muted" style="text-transform:none;letter-spacing:0">(klikni)</span></h4>
         <div class="chips" data-chips="buyDisabled"></div>
         <div class="btns"><button class="btn" data-run="buy">🛒 Koupit teď</button></div>

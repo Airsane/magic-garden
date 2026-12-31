@@ -12,10 +12,7 @@ const { doPlant, plantCandidates } = await import("../src/farm/plant");
 const { ownedDirtTiles } = await import("../src/game/reader");
 const { doBuy } = await import("../src/farm/buy");
 const { cmdBuySeed, cmdPlant } = await import("../src/net/commands");
-const { observeGrowTimes, resetGrowTimes } = await import("../src/game/growtimes");
 
-const learn = (species: string, sec: number) =>
-  observeGrowTimes({ 0: { objectType: "plant", species, slots: [{ species, startTime: 1000, endTime: 1000 + sec * 1000 }] } });
 const snapshot = (o: object) => ({ tiles: {}, owned: [0, 1, 2], players: 1, coins: 1e6, seeds: {}, seedOffers: [], ...o }) as never;
 
 describe("plantCandidates", () => {
@@ -32,31 +29,30 @@ describe("plantCandidates", () => {
 
 describe("by profit, end to end", () => {
   beforeEach(() => {
-    vi.clearAllMocks(); resetGrowTimes();
+    vi.clearAllMocks();
     Object.assign(S, { plantOrder: ["Carrot", "Squash", "Aloe"], plantDisabled: [], plantSkipMulti: true, plantMode: "profit", seedReserve: 0, buyBest: true, buyBestCount: 1, buyTarget: 10 });
-    learn("Carrot", 60); learn("Aloe", 60); learn("Squash", 60);
   });
   it("plants the most profitable seeds and skips multi-harvest ones", async () => {
     await doPlant(snapshot({ seeds: { Carrot: 5, Squash: 5, Aloe: 2 } }), true);
     expect(vi.mocked(cmdPlant).mock.calls).toEqual([[0, "Aloe"], [1, "Aloe"], [2, "Carrot"]]);
   });
   it("buys only the best seed, or everything with the option off", async () => {
-    const game = snapshot({ seedOffers: ["Carrot", "Aloe", "Squash"].map((species) => ({ species, remaining: 3 })) });
+    const game = snapshot({ seedOffers: ["Carrot", "Aloe", "Squash"].map((species) => ({ species, remaining: 3, shop: "seed" })) });
     await doBuy(game, true);
-    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Aloe", 3]]);
+    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Aloe", 3, "seed"]]);
     vi.mocked(cmdBuySeed).mockClear();
     S.buyBest = false;
     await doBuy(game, true);
-    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Carrot", 3], ["Aloe", 3]]);
+    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Carrot", 3, "seed"], ["Aloe", 3, "seed"]]);
   });
-  it("buys a trial piece only for species that may be planted", async () => {
-    const game = snapshot({ seedOffers: [{ species: "Beet", remaining: 3 }] });
-    await doBuy(game, true);
-    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Beet", 1]]);
-    vi.mocked(cmdBuySeed).mockClear();
-    S.plantDisabled = ["Beet"];
+  it("does not buy seeds that grow too long, unless allowed", async () => {
+    const game = snapshot({ coins: 1e9, seedOffers: [{ species: "Bamboo", remaining: 3, shop: "seed" }] });
+    S.buyMaxGrowH = 6;
     await doBuy(game, true);
     expect(cmdBuySeed).not.toHaveBeenCalled();
+    S.buyMaxGrowH = 0;
+    await doBuy(game, true);
+    expect(vi.mocked(cmdBuySeed).mock.calls).toEqual([["Bamboo", 3, "seed"]]);
   });
 });
 
@@ -73,9 +69,8 @@ describe("planting in rows, end to end", () => {
     return [0, 5, 10, 15].map((s) => [0, 1, 2, 3, 4].map((i) => at.get(s + i)?.[0] ?? ".").join(""));
   };
   beforeEach(() => {
-    vi.clearAllMocks(); resetGrowTimes();
+    vi.clearAllMocks();
     Object.assign(S, { plantOrder: ["Carrot", "Beet", "Aloe"], plantDisabled: [], plantSkipMulti: false, plantRows: true, seedReserve: 0, maxPerCycle: 40 });
-    learn("Carrot", 60); learn("Aloe", 60); learn("Beet", 600);
   });
   const seeds = { Carrot: 10, Aloe: 5, Beet: 5 };
   it("reads tile positions from the map", () => {

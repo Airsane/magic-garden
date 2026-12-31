@@ -20,6 +20,8 @@ export interface Settings {
   /** druhy, které se nesklízí */
   excludeSpecies: string[];
   sellAfter: boolean;
+  /** nechat zralý plod na poli, když se vyplatí počkat na mutaci z počasí */
+  waitWeather: boolean;
   // sbírka (deník)
   /** před sklizní zapsat do sbírky plody s chybějící variantou */
   journalOn: boolean;
@@ -53,6 +55,12 @@ export interface Settings {
   buyBest: boolean;
   /** kolik nejvýnosnějších druhů kupovat */
   buyBestCount: number;
+  /** nekupovat semínka, která rostou déle než X hodin (0 = bez omezení) */
+  buyMaxGrowH: number;
+  /** nakupovat i v obchodech podle počasí */
+  buyWeather: boolean;
+  /** do kolika kusů od druhu se v nich zásobit */
+  weatherTarget: number;
   // krmení mazlíčků
   feedOn: boolean;
   /** krmit, když je sytost pod X % */
@@ -95,6 +103,7 @@ export const DEFAULTS: Settings = {
   onlyMutated: false,
   excludeSpecies: [],
   sellAfter: false,
+  waitWeather: true,
   journalOn: true,
   plantOn: false,
   plantMode: "priority",
@@ -111,6 +120,9 @@ export const DEFAULTS: Settings = {
   buyDisabled: [],
   buyBest: true,
   buyBestCount: 3,
+  buyMaxGrowH: 6,
+  buyWeather: true,
+  weatherTarget: 30,
   feedOn: false,
   feedBelow: 40,
   feedTarget: 90,
@@ -164,6 +176,8 @@ export function clampField(k: FieldKey, v: number): number {
     case "feedTarget": return Math.min(100, Math.max(S.feedBelow + 1, v || 90));
     case "buyTarget": return Number.isFinite(v) ? Math.max(1, Math.floor(v)) : 10;
     case "buyBestCount": return Number.isFinite(v) ? Math.max(1, Math.floor(v)) : DEFAULTS.buyBestCount;
+    case "buyMaxGrowH": return Math.max(0, v || 0);
+    case "weatherTarget": return Number.isFinite(v) ? Math.max(1, Math.floor(v)) : DEFAULTS.weatherTarget;
     case "buyCoinReserve": return Math.max(0, v || 0);
     default: return v;
   }
